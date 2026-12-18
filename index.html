@@ -12,10 +12,11 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Bricolage+Grotesque:wght@600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-tab="peta">
+<div id="app">
 
 <header class="top">
   <div class="brand">
@@ -25,12 +26,16 @@
       <p>Sistem Navigasi Kampus Pintar &middot; Politeknik Kota Kinabalu</p>
     </div>
   </div>
-  <div id="hereBadge" class="here-badge" hidden></div>
 </header>
 
 <main class="app">
   <section class="map-wrap" aria-label="Peta kampus">
     <div id="map"></div>
+    <div class="mtop">
+      <label class="sr-only" for="q">Cari lokasi</label>
+      <input id="q" class="search" type="search" placeholder="Cari bangunan, jabatan atau kemudahan" autocomplete="off">
+      <div id="chips" class="chips" role="group" aria-label="Tapis kategori"></div>
+    </div>
     <div id="tilewarn" class="tilewarn" hidden>Jubin peta tidak dapat dimuatkan. Semak sambungan internet anda.</div>
     <div class="map-tools">
       <button id="btnLocate" type="button" title="Cari lokasi saya">Lokasi saya</button>
@@ -38,13 +43,9 @@
     </div>
   </section>
 
+  <div id="hereBadge" class="banner" hidden></div>
+
   <aside class="panel">
-    <nav class="tabs" role="tablist" aria-label="Menu utama">
-      <button role="tab" class="tab is-active" data-tab="peta" aria-selected="true">Peta</button>
-      <button role="tab" class="tab" data-tab="qr" aria-selected="false">Kod QR</button>
-      <button role="tab" class="tab" data-tab="ujian" aria-selected="false">Ujian</button>
-      <button role="tab" class="tab" data-tab="tentang" aria-selected="false">Tentang</button>
-    </nav>
 
     <!-- PETA -->
     <div class="pane is-active" id="pane-peta">
@@ -57,9 +58,6 @@
         <span>Penanda masih berada di lokasi anggaran, bukan di kampus sebenar.</span>
         <button id="btnCalibOpen" class="btn" type="button">Tetapkan lokasi kampus</button>
       </div>
-      <label class="sr-only" for="q">Cari lokasi</label>
-      <input id="q" class="search" type="search" placeholder="Cari bangunan, jabatan atau kemudahan" autocomplete="off">
-      <div id="chips" class="chips" role="group" aria-label="Tapis kategori"></div>
 
       <div id="card" class="card" hidden></div>
 
@@ -81,7 +79,7 @@
 
       <details class="tools" id="toolsBox">
         <summary>Alat pasukan projek (penentukuran koordinat)</summary>
-        <p class="muted">Koordinat awal ialah anggaran. Langkah 1 memindahkan semua penanda ke kampus sebenar. Langkah 2 membetulkan setiap bangunan. Langkah 3 menyalin JSON ke <code>js/data.js</code>.</p>
+        <p class="muted">Koordinat awal ialah anggaran. Langkah 1 memindahkan semua penanda ke kampus sebenar. Langkah 2 membetulkan setiap bangunan. Perubahan lanjut dibuat dalam Tentang &gt; Alat pasukan &gt; Pengurusan lokasi.</p>
 
         <h3>Langkah 1: letakkan kampus di lokasi betul</h3>
         <p class="muted">Pilih salah satu. (a) Seret dan zum peta sehingga tengah peta berada di Politeknik Kota Kinabalu, kemudian tekan butang pertama. (b) Di Google Maps, klik kanan pada politeknik, klik nombor koordinat untuk menyalin, tampal di bawah.</p>
@@ -94,47 +92,17 @@
 
         <h3>Langkah 2: betulkan setiap bangunan</h3>
         <label class="check"><input id="editMode" type="checkbox"> Mod penyelaras (seret penanda)</label>
-        <h3>Langkah 3: simpan dalam data.js</h3>
+        <h3>Langkah 3: simpan</h3>
+        <p class="muted">Selepas penanda berada di tempat yang betul, simpan dan terbitkan melalui Tentang &gt; Alat pasukan &gt; Pengurusan lokasi.</p>
+        <div hidden>
         <div class="row">
           <button id="btnExportCoords" class="btn" type="button">Jana JSON koordinat</button>
           <button id="btnResetCoords" class="btn" type="button">Set semula</button>
         </div>
         <textarea id="coordsOut" rows="6" readonly placeholder="JSON koordinat akan dipaparkan di sini"></textarea>
-        <button id="btnCopyCoords" class="btn" type="button">Salin JSON</button>
+        <button id="btnCopyCoords" class="btn" type="button">Salin</button>
+        </div>
       </details>
-    </div>
-
-    <!-- QR -->
-    <div class="pane" id="pane-qr" hidden>
-      <h2>Penjana kod QR</h2>
-      <p class="muted">Letakkan kod QR di lokasi strategik (pintu masuk, kaunter pertanyaan, lobi pentadbiran, papan kenyataan, kawasan pendaftaran). Pengguna cuma mengimbas dengan kamera telefon, tanpa memasang aplikasi.</p>
-
-      <div class="row">
-        <label for="qrLoc">Lokasi</label>
-        <select id="qrLoc"></select>
-      </div>
-      <fieldset class="modes">
-        <legend>Jenis kod</legend>
-        <label class="check"><input type="radio" name="qrMode" value="at" checked> <span><strong>Anda di sini</strong><br><small>Untuk dilekatkan di lokasi. Peta membuka dengan titik mula sudah ditetapkan.</small></span></label>
-        <label class="check"><input type="radio" name="qrMode" value="loc"> <span><strong>Tuju ke sini</strong><br><small>Untuk brosur atau pautan kongsi. Peta membuka pada destinasi ini.</small></span></label>
-      </fieldset>
-      <div class="row">
-        <label for="qrBase">Alamat laman</label>
-        <input id="qrBase" type="url" placeholder="https://contoh.github.io/mypolykkmap/">
-      </div>
-      <p id="qrWarn" class="warn" hidden>Alamat semasa ialah fail setempat. Masukkan alamat laman yang telah diterbitkan supaya kod QR boleh diimbas oleh orang lain.</p>
-
-      <div class="qr-preview">
-        <canvas id="qrCanvas" width="10" height="10" aria-label="Pratonton kod QR"></canvas>
-        <code id="qrUrl" class="qr-url"></code>
-      </div>
-      <div class="row">
-        <button id="btnQrPng" class="btn primary" type="button">Muat turun PNG</button>
-        <button id="btnQrCopy" class="btn" type="button">Salin pautan</button>
-      </div>
-      <div class="row">
-        <button id="btnQrSheet" class="btn" type="button">Cetak semua kod QR</button>
-      </div>
     </div>
 
     <!-- UJIAN -->
@@ -246,15 +214,36 @@
         <h2>Alat pasukan</h2>
         <h3>Pengurusan lokasi</h3>
         <div id="admLock">
-          <p class="muted">Kunci PIN ini hanya kemudahan, bukan keselamatan sebenar. PIN demo: 1234 (tukar dalam <code>js/data.js</code>).</p>
+          <p class="muted">Kunci PIN ini hanya kemudahan, bukan keselamatan sebenar. PIN demo: 1234.</p>
           <div class="row"><input id="admPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off"><button id="admOpen" class="btn primary" type="button">Buka</button></div>
           <p id="admMsg" class="msg" aria-live="polite"></p>
         </div>
-        <div id="admBox" hidden>
+<div id="admOn" hidden>
+          <p class="msg ok">Mod admin aktif.</p>
+          <p class="muted">Alat admin (pengurusan lokasi dan penjana kod QR) dibuka dalam tetingkap berasingan.</p>
+          <div class="row"><button id="admOpenWin" class="btn primary" type="button">Buka alat admin</button><button class="btn admLockBtn" type="button">Kunci admin</button></div>
+        </div>
+      </div>
+        </div>
+  </aside>
+</main>
+    <nav class="tabs" role="tablist" aria-label="Menu utama">
+      <button role="tab" class="tab is-active" data-tab="peta" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Peta</button>
+            <button role="tab" class="tab" data-tab="ujian" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 12 2 2 4-4M9 7h6"/></svg>Ujian</button>
+      <button role="tab" class="tab" data-tab="tentang" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Tentang</button>
+      <button role="tab" class="tab" id="navAdmin" data-tab="admin" aria-selected="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/></svg>Admin</button>
+    </nav>
+<div id="adminWin" class="awin" hidden role="dialog" aria-modal="true" aria-label="Alat admin">
+  <div class="hd"><h2>Alat admin</h2><button id="admClose" class="btn" type="button">Tutup</button></div>
+  <div class="awin-body">
+    <div class="subtabs" data-for="admin"><button class="sub is-active" data-sub="lokasi" type="button">Lokasi</button><button class="sub" data-sub="kodqr" type="button">Kod QR</button></div>
+    <div class="sub-pane is-active" data-group="admin" data-sub="lokasi">
+        <h3 style="margin-top:.2rem">Pengurusan lokasi</h3>
+                <div id="admBox">
           <p class="muted" id="admInfo"></p>
-          <p class="muted">Sesi admin kekal sehingga anda tekan Kunci admin atau tutup tab. Anda juga boleh terus menyeret penanda pada peta. Kedudukan baharu disimpan serta-merta.</p>
-          <div class="row"><select id="admSel" aria-label="Pilih lokasi"></select><button id="admNew" class="btn" type="button">Tambah lokasi</button><button id="admLockBtn" class="btn" type="button">Kunci admin</button></div>
-          <div class="row"><button id="admReset" class="btn danger" type="button">Pulihkan data asal</button><span class="muted">Padam semua suntingan admin dan kembali kepada <code>js/data.js</code>.</span></div>
+          <p class="muted">Sesi admin kekal sehingga anda tekan Kunci admin atau tutup tab. Untuk menukar kedudukan, tekan Tutup, kemudian seret penanda pada peta. Kedudukan baharu disimpan serta-merta.</p>
+          <div class="row"><select id="admSel" aria-label="Pilih lokasi"></select><button id="admNew" class="btn" type="button">Tambah lokasi</button><button id="admLockBtn" class="btn admLockBtn" type="button">Kunci admin</button></div>
+          <div class="row"><button id="admReset" class="btn danger" type="button">Pulihkan data asal</button><span class="muted">Padam semua suntingan admin dan kembali kepada senarai lokasi asal.</span></div>
           <div class="grid2">
             <div class="field"><label for="admId">ID (tidak boleh diubah, ada dalam kod QR)</label><input id="admId" type="text" readonly></div>
             <div class="field"><label for="admName">Nama</label><input id="admName" type="text"></div>
@@ -274,15 +263,46 @@
           <label class="check"><input id="admOku" type="checkbox"> Mesra OKU</label>
           <div class="row"><button id="admPick" class="btn" type="button">Ketik kedudukan di peta</button><button id="admSave" class="btn primary" type="button">Simpan</button><button id="admDel" class="btn danger" type="button">Padam</button></div>
           <h3>Terbitkan perubahan</h3>
-          <p class="muted">Perubahan disimpan dalam pelayar ini sahaja. Supaya pengguna lain nampak, jana <code>locations.json</code>, kemudian ganti fail lama di hosting (seret dan lepas pada Netlify).</p>
-          <div class="row"><button id="admExport" class="btn" type="button">Jana locations.json</button><button id="admDl" class="btn" type="button">Muat turun</button></div>
-          <textarea id="admOut" rows="6" readonly placeholder="locations.json dipaparkan di sini"></textarea>
+          <p class="muted">Perubahan disimpan dalam pelayar ini sahaja. Supaya pengguna lain nampak, jana data lokasi, kemudian muat naik ke hosting untuk menggantikan data lama.</p>
+          <div class="row"><button id="admExport" class="btn" type="button">Jana data lokasi</button><button id="admDl" class="btn" type="button">Muat turun</button></div>
+          <textarea id="admOut" rows="6" readonly placeholder="Data lokasi dipaparkan di sini"></textarea>
           <button id="admCopy" class="btn" type="button">Salin teks</button>
         </div>
+    </div>
+    <div class="sub-pane" data-group="admin" data-sub="kodqr" hidden>
+      <h2>Penjana kod QR</h2>
+      <p class="muted">Letakkan kod QR di lokasi strategik (pintu masuk, kaunter pertanyaan, lobi pentadbiran, papan kenyataan, kawasan pendaftaran). Pengguna cuma mengimbas dengan kamera telefon, tanpa memasang aplikasi.</p>
+
+      <div class="row">
+        <label for="qrLoc">Lokasi</label>
+        <select id="qrLoc"></select>
       </div>
-        </div>
-  </aside>
-</main>
+      <fieldset class="modes">
+        <legend>Jenis kod</legend>
+        <label class="check"><input type="radio" name="qrMode" value="at" checked> <span><strong>Anda di sini</strong><br><small>Untuk dilekatkan di lokasi. Peta membuka dengan titik mula sudah ditetapkan.</small></span></label>
+        <label class="check"><input type="radio" name="qrMode" value="loc"> <span><strong>Tuju ke sini</strong><br><small>Untuk brosur atau pautan kongsi. Peta membuka pada destinasi ini.</small></span></label>
+      </fieldset>
+      <div class="row">
+        <label for="qrBase">Alamat laman</label>
+        <input id="qrBase" type="url" placeholder="https://contoh.github.io/mypolykkmap/">
+      </div>
+      <p id="qrWarn" class="warn" hidden>Aplikasi ini belum diterbitkan di alamat laman. Masukkan alamat laman yang telah diterbitkan supaya kod QR boleh diimbas oleh orang lain.</p>
+
+      <div class="qr-preview">
+        <canvas id="qrCanvas" width="10" height="10" aria-label="Pratonton kod QR"></canvas>
+        <code id="qrUrl" class="qr-url"></code>
+      </div>
+      <div class="row">
+        <button id="btnQrPng" class="btn primary" type="button">Muat turun PNG</button>
+        <button id="btnQrCopy" class="btn" type="button">Salin pautan</button>
+      </div>
+      <div class="row">
+        <button id="btnQrSheet" class="btn" type="button">Cetak semua kod QR</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
 
 <div id="toast" class="toast" role="status" hidden></div>
 <section id="sheet" class="sheet" aria-hidden="true"></section>

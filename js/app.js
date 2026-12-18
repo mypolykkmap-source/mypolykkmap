@@ -85,7 +85,8 @@
   var byId = {}; locs.forEach(function (l) { byId[l.id] = l; });
 
   /* ---------- peta ---------- */
-  var map = L.map('map', { zoomControl: true }).setView(window.MPK_CENTER, 17);
+  var map = L.map('map', { zoomControl: false }).setView(window.MPK_CENTER, 17);
+  L.control.zoom({ position: 'bottomleft' }).addTo(map);
   /* Lapisan asas. Pelayan jubin OSM rasmi menyekat permintaan tanpa Referer
      (fail setempat), jadi ia hanya berfungsi apabila laman dibuka melalui http(s). */
   var OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -113,10 +114,11 @@
     baseLayers[k].on('tileload', function () { tileErrors = 0; $('#tilewarn').hidden = true; });
   });
   baseLayers[defaultBase].addTo(map);
-  L.control.layers(baseLayers, null, { position: 'topright', collapsed: true }).addTo(map);
+  L.control.layers(baseLayers, null, { position: 'bottomleft', collapsed: true }).addTo(map);
   map.on('baselayerchange', function () { tileErrors = 0; $('#tilewarn').hidden = true; });
 
   var markers = {};
+  var adminOn = false;
   var state = { selected: null, here: null, cat: 'semua', query: '', userPos: null, edit: false };
 
   function pinIcon(l) {
@@ -229,11 +231,11 @@
       (l.verified ? '<span class="badge ok">Koordinat disahkan</span>' : '<span class="badge warn">Koordinat belum disahkan</span>') +
       '</div><p>' + esc(l.desc) + '</p>' +
       '<div class="row"><button class="btn primary" type="button" id="cGo">Tunjuk arah</button>' +
-      '<button class="btn" type="button" id="cQr">Kod QR</button>' +
+      (adminOn ? '<button class="btn" type="button" id="cQr">Kod QR</button>' : '') +
       '<button class="btn" type="button" id="cShare">Salin pautan</button></div>';
     var card = $('#card'); card.innerHTML = h; card.hidden = false;
     $('#cGo').addEventListener('click', function () { openRoute(); });
-    $('#cQr').addEventListener('click', function () { $('#qrLoc').value = id; showTab('qr'); renderQr(); });
+    if ($('#cQr')) $('#cQr').addEventListener('click', function () { $('#qrLoc').value = id; openAdmin('kodqr'); });
     $('#cShare').addEventListener('click', function () { copyText(buildUrl(id, 'loc'), 'Pautan disalin'); });
     renderFromSelect();
     $('#routeBox').hidden = true;
@@ -335,6 +337,7 @@
 
   /* ---------- tab ---------- */
   function showTab(name) {
+    if (name === 'admin') { openAdmin('lokasi'); return; }
     $$('.tab').forEach(function (t) {
       var on = t.getAttribute('data-tab') === name;
       t.classList.toggle('is-active', on); t.setAttribute('aria-selected', on);
@@ -345,6 +348,8 @@
     if (name === 'ujian') renderTests();
     if (name === 'qr') renderQr();
     $('.panel').scrollTop = 0;
+    document.body.setAttribute('data-tab', name);
+    if (name === 'peta') setTimeout(function () { map.invalidateSize(); }, 50);
   }
   $('.tabs').addEventListener('click', function (e) {
     var t = e.target.closest('.tab'); if (t) showTab(t.getAttribute('data-tab'));
@@ -539,7 +544,7 @@
   });
   $('#btnCopyCoords').addEventListener('click', function () {
     if (!$('#coordsOut').value) $('#btnExportCoords').click();
-    copyText($('#coordsOut').value, 'JSON disalin');
+    copyText($('#coordsOut').value, 'Disalin');
   });
   $('#btnResetCoords').addEventListener('click', function () {
     store.set('mpk_coords', {}); store.set('mpk_shift', null); store.set('mpk_locs', null); location.reload();
@@ -632,12 +637,12 @@
     admList(id); toast('Lokasi baharu ditambah di tengah peta. Isi butiran dan tekan Simpan.');
   });
   $('#admPick').addEventListener('click', function () {
-    admPicking = true; showTab('peta'); toast('Ketik pada peta untuk meletakkan lokasi ini.');
+    admPicking = true; closeAdmin(); showTab('peta'); toast('Ketik pada peta untuk meletakkan lokasi ini.');
   });
   map.on('click', function (e) {
     if (!admPicking) return;
     admPicking = false; $('#admLat').value = e.latlng.lat.toFixed(6); $('#admLng').value = e.latlng.lng.toFixed(6);
-    showTab('tentang'); $$('.subtabs[data-for="tentang"] .sub')[2].click(); toast('Kedudukan dipilih. Tekan Simpan.');
+    openAdmin('lokasi'); toast('Kedudukan dipilih. Tekan Simpan.');
   });
   function admRead() {
     var l = admCur(); if (!l) return false;
@@ -660,7 +665,7 @@
   });
   function admJson() { return JSON.stringify({ categories: CATS, locations: adm }, null, 2); }
   $('#admExport').addEventListener('click', function () { admRead(); $('#admOut').value = admJson(); });
-  $('#admCopy').addEventListener('click', function () { if (!$('#admOut').value) $('#admExport').click(); copyText($('#admOut').value, 'locations.json disalin'); });
+  $('#admCopy').addEventListener('click', function () { if (!$('#admOut').value) $('#admExport').click(); copyText($('#admOut').value, 'Data lokasi disalin'); });
   $('#admDl').addEventListener('click', function () { admRead(); download('locations.json', new Blob([admJson()], { type: 'application/json' })); });
 
 
@@ -681,9 +686,22 @@
 
   /* Sesi admin kekal (walaupun halaman dimuat semula selepas simpan atau padam) sehingga admin menekan Kunci admin atau menutup tab. */
   function ss(k, v) { try { if (v === null) sessionStorage.removeItem(k); else if (v === undefined) return sessionStorage.getItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* abaikan */ } return null; }
-  function admUnlock() { $('#admLock').hidden = true; $('#admBox').hidden = false; admList(); admDrag(); ss('mpk_admin', '1'); }
+  function admUnlock() {
+    adminOn = true; document.body.classList.add('is-admin');
+    $('#admLock').hidden = true; $('#admOn').hidden = false; $('#navAdmin').hidden = false;
+    admList(); admDrag(); ss('mpk_admin', '1');
+  }
+  function openAdmin(sub) {
+    if (!adminOn) return;
+    $('#adminWin').hidden = false;
+    var b = $('.subtabs[data-for="admin"] .sub[data-sub="' + sub + '"]'); if (b) b.click();
+    if (sub === 'kodqr') renderQr(); else admFill();
+  }
+  function closeAdmin() { $('#adminWin').hidden = true; }
+  $('#admClose').addEventListener('click', closeAdmin);
+  $('#admOpenWin').addEventListener('click', function () { openAdmin('lokasi'); });
   function admBack() { ss('mpk_admin_back', '1'); }
-  $('#admLockBtn').addEventListener('click', function () { ss('mpk_admin', null); location.reload(); });
+  $$('.admLockBtn').forEach(function (b) { b.addEventListener('click', function () { ss('mpk_admin', null); location.reload(); }); });
 
   var admResetArmed = false;
   $('#admReset').addEventListener('click', function () {
@@ -711,7 +729,7 @@
 
   if (ss('mpk_admin') === '1') {
     admUnlock();
-    if (ss('mpk_admin_back') === '1') { ss('mpk_admin_back', null); showTab('tentang'); $$('.subtabs[data-for="tentang"] .sub')[2].click(); }
+    if (ss('mpk_admin_back') === '1') { ss('mpk_admin_back', null); openAdmin('lokasi'); }
   }
 
   /* ---------- mula ---------- */
