@@ -221,6 +221,7 @@
   /* ---------- kad lokasi ---------- */
   function select(id, pan) {
     var l = byId[id]; if (!l) return;
+    if (document.body.classList.contains('sheet-min')) sheetSet(false);   /* buka helaian supaya kad lokasi kelihatan */
     state.selected = id;
     refreshIcons(); renderList();
     if (pan !== false) map.setView([l.lat, l.lng], Math.max(map.getZoom(), 18));
@@ -731,6 +732,46 @@
     admUnlock();
     if (ss('mpk_admin_back') === '1') { ss('mpk_admin_back', null); openAdmin('lokasi'); }
   }
+
+  /* ---------- helaian senarai lokasi: seret atau tekan anak panah untuk kecil/besar ---------- */
+  var sheetPanel = $('.panel'), sheetGrab = $('#sheetGrab'), sheetBtn = $('#sheetBtn'), sheetHost = $('.app');
+  var SHEET_MIN = 44, sheetDrag = null;
+  function sheetMax() { return Math.round(sheetHost.clientHeight * 0.46); }
+  function sheetIsMin() { return document.body.classList.contains('sheet-min'); }
+  function sheetSet(min) {
+    document.body.classList.toggle('sheet-min', min);
+    sheetBtn.setAttribute('aria-expanded', String(!min));
+    sheetBtn.setAttribute('aria-label', min ? 'Buka senarai lokasi' : 'Kecilkan senarai lokasi');
+    if (!min) sheetPanel.scrollTop = 0;
+  }
+  sheetBtn.addEventListener('click', function () { sheetSet(!sheetIsMin()); });
+  sheetGrab.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('#sheetBtn')) return;
+    sheetDrag = { y: e.clientY, h: sheetPanel.offsetHeight, moved: false, id: e.pointerId };
+    try { sheetGrab.setPointerCapture(e.pointerId); } catch (err) { /* abaikan */ }
+  });
+  sheetGrab.addEventListener('pointermove', function (e) {
+    if (!sheetDrag) return;
+    var dy = e.clientY - sheetDrag.y;
+    if (!sheetDrag.moved && Math.abs(dy) < 5) return;
+    sheetDrag.moved = true;
+    document.body.classList.add('sheet-drag');
+    var h = Math.max(SHEET_MIN, Math.min(sheetMax(), sheetDrag.h - dy));
+    sheetPanel.style.maxHeight = h + 'px';
+    sheetDrag.last = h;
+  });
+  function sheetEnd() {
+    if (!sheetDrag) return;
+    var d = sheetDrag; sheetDrag = null;
+    document.body.classList.remove('sheet-drag');
+    sheetPanel.style.maxHeight = '';
+    if (d.moved) sheetSet(d.last < (SHEET_MIN + sheetMax()) / 2);
+    else sheetSet(!sheetIsMin());
+  }
+  sheetGrab.addEventListener('pointerup', sheetEnd);
+  sheetGrab.addEventListener('pointercancel', sheetEnd);
+  /* Peta sentiasa mengikuti saiz ruangnya apabila helaian dikecilkan atau dibesarkan. */
+  if (window.ResizeObserver) new ResizeObserver(function () { map.invalidateSize({ animate: false }); }).observe($('#map'));
 
   /* ---------- mula ---------- */
   renderChips(); renderList(); renderFromSelect(); renderQr(); renderTests();

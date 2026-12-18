@@ -255,6 +255,27 @@ body.framed #app { flex: 1; min-height: 0; }
   body.framed #app { flex: none; width: 390px; height: min(800px, calc(100% - 70px)); border: 10px solid #12263f; border-radius: 38px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.28); }
 }
 
+/* helaian senarai lokasi: boleh dikecilkan (seret atau butang anak panah) */
+.grab { display: none; }
+body[data-tab="peta"] .grab {
+  display: flex; align-items: center; justify-content: center; position: sticky; top: 0; z-index: 6;
+  height: 44px; margin: 0 -18px; padding: 0 18px; background: var(--surface);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.grab-bar { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
+.grab-btn {
+  position: absolute; right: 12px; top: 6px; width: 32px; height: 32px; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); cursor: pointer; padding: 0;
+}
+.grab-btn svg { width: 18px; height: 18px; transition: transform .2s; }
+body.sheet-min .grab-btn svg { transform: rotate(180deg); }
+body[data-tab="peta"] .panel { padding-top: 0; }
+body[data-tab="peta"].sheet-min .panel { max-height: 44px; overflow: hidden; padding-bottom: 0; }
+body.sheet-drag .panel { overflow: hidden; transition: none !important; cursor: grabbing; }
+@media (prefers-reduced-motion: no-preference) {
+  body[data-tab="peta"] .panel { transition: max-height .25s ease; }
+}
+
 /* tetingkap alat admin */
 #app { position: relative; }
 .awin { position: absolute; inset: 0; z-index: 1500; background: var(--surface); display: flex; flex-direction: column; }
