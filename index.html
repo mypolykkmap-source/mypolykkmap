@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MyPolyKKMap</title>
+<meta name="description" content="MyPolyKKMap: peta digital interaktif Politeknik Kota Kinabalu dengan carian lokasi, panduan arah dan kod QR.">
+<link rel="stylesheet" href="libs/leaflet/leaflet.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12263f">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">M</span>
+    <div>
+      <h1>MyPolyKKMap</h1>
+      <p>Sistem Navigasi Kampus Pintar &middot; Politeknik Kota Kinabalu</p>
+    </div>
+  </div>
+  <div id="hereBadge" class="here-badge" hidden></div>
+</header>
+
+<main class="app">
+  <section class="map-wrap" aria-label="Peta kampus">
+    <div id="map"></div>
+    <div id="tilewarn" class="tilewarn" hidden>Jubin peta tidak dapat dimuatkan. Semak sambungan internet anda.</div>
+    <div class="map-tools">
+      <button id="btnLocate" type="button" title="Cari lokasi saya">Lokasi saya</button>
+      <button id="btnFit" type="button" title="Papar seluruh kampus">Seluruh kampus</button>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <nav class="tabs" role="tablist" aria-label="Menu utama">
+      <button role="tab" class="tab is-active" data-tab="peta" aria-selected="true">Peta</button>
+      <button role="tab" class="tab" data-tab="qr" aria-selected="false">Kod QR</button>
+      <button role="tab" class="tab" data-tab="ujian" aria-selected="false">Ujian</button>
+      <button role="tab" class="tab" data-tab="tentang" aria-selected="false">Tentang</button>
+    </nav>
+
+    <!-- PETA -->
+    <div class="pane is-active" id="pane-peta">
+      <div id="installCard" class="card install" hidden>
+        <strong>Pasang MyPolyKKMap</strong>
+        <p class="muted" id="installTxt">Pasang pada skrin utama telefon. Tiada kedai aplikasi diperlukan.</p>
+        <div class="row"><button id="btnInstall" class="btn primary" type="button">Pasang</button><button id="btnInstallLater" class="btn" type="button">Nanti</button></div>
+      </div>
+      <div id="calibNote" class="warn calib" hidden>
+        <span>Penanda masih berada di lokasi anggaran, bukan di kampus sebenar.</span>
+        <button id="btnCalibOpen" class="btn" type="button">Tetapkan lokasi kampus</button>
+      </div>
+      <label class="sr-only" for="q">Cari lokasi</label>
+      <input id="q" class="search" type="search" placeholder="Cari bangunan, jabatan atau kemudahan" autocomplete="off">
+      <div id="chips" class="chips" role="group" aria-label="Tapis kategori"></div>
+
+      <div id="card" class="card" hidden></div>
+
+      <div id="routeBox" class="route" hidden>
+        <h3>Panduan arah</h3>
+        <div class="row">
+          <label for="from">Dari</label>
+          <select id="from"></select>
+        </div>
+        <div class="row">
+          <button id="btnRoute" class="btn primary" type="button">Cari laluan jalan kaki</button>
+          <button id="btnClearRoute" class="btn" type="button">Kosongkan</button>
+        </div>
+        <div id="routeOut" class="route-out" aria-live="polite"></div>
+      </div>
+
+      <h3 class="list-title">Senarai lokasi <span id="count" class="muted"></span></h3>
+      <ul id="list" class="list"></ul>
+
+      <details class="tools" id="toolsBox">
+        <summary>Alat pasukan projek (penentukuran koordinat)</summary>
+        <p class="muted">Koordinat awal ialah anggaran. Langkah 1 memindahkan semua penanda ke kampus sebenar. Langkah 2 membetulkan setiap bangunan. Langkah 3 menyalin JSON ke <code>js/data.js</code>.</p>
+
+        <h3>Langkah 1: letakkan kampus di lokasi betul</h3>
+        <p class="muted">Pilih salah satu. (a) Seret dan zum peta sehingga tengah peta berada di Politeknik Kota Kinabalu, kemudian tekan butang pertama. (b) Di Google Maps, klik kanan pada politeknik, klik nombor koordinat untuk menyalin, tampal di bawah.</p>
+        <div class="row"><button id="btnShiftCenter" class="btn primary" type="button">Pindahkan ke tengah peta sekarang</button></div>
+        <div class="row">
+          <label class="sr-only" for="shiftTo">Koordinat</label>
+          <input id="shiftTo" type="text" placeholder="cth. 6.0123, 116.1234">
+          <button id="btnShiftTo" class="btn" type="button">Pindahkan</button>
+        </div>
+
+        <h3>Langkah 2: betulkan setiap bangunan</h3>
+        <label class="check"><input id="editMode" type="checkbox"> Mod penyelaras (seret penanda)</label>
+        <h3>Langkah 3: simpan dalam data.js</h3>
+        <div class="row">
+          <button id="btnExportCoords" class="btn" type="button">Jana JSON koordinat</button>
+          <button id="btnResetCoords" class="btn" type="button">Set semula</button>
+        </div>
+        <textarea id="coordsOut" rows="6" readonly placeholder="JSON koordinat akan dipaparkan di sini"></textarea>
+        <button id="btnCopyCoords" class="btn" type="button">Salin JSON</button>
+      </details>
+    </div>
+
+    <!-- QR -->
+    <div class="pane" id="pane-qr" hidden>
+      <h2>Penjana kod QR</h2>
+      <p class="muted">Letakkan kod QR di lokasi strategik (pintu masuk, kaunter pertanyaan, lobi pentadbiran, papan kenyataan, kawasan pendaftaran). Pengguna cuma mengimbas dengan kamera telefon, tanpa memasang aplikasi.</p>
+
+      <div class="row">
+        <label for="qrLoc">Lokasi</label>
+        <select id="qrLoc"></select>
+      </div>
+      <fieldset class="modes">
+        <legend>Jenis kod</legend>
+        <label class="check"><input type="radio" name="qrMode" value="at" checked> <span><strong>Anda di sini</strong><br><small>Untuk dilekatkan di lokasi. Peta membuka dengan titik mula sudah ditetapkan.</small></span></label>
+        <label class="check"><input type="radio" name="qrMode" value="loc"> <span><strong>Tuju ke sini</strong><br><small>Untuk brosur atau pautan kongsi. Peta membuka pada destinasi ini.</small></span></label>
+      </fieldset>
+      <div class="row">
+        <label for="qrBase">Alamat laman</label>
+        <input id="qrBase" type="url" placeholder="https://contoh.github.io/mypolykkmap/">
+      </div>
+      <p id="qrWarn" class="warn" hidden>Alamat semasa ialah fail setempat. Masukkan alamat laman yang telah diterbitkan supaya kod QR boleh diimbas oleh orang lain.</p>
+
+      <div class="qr-preview">
+        <canvas id="qrCanvas" width="10" height="10" aria-label="Pratonton kod QR"></canvas>
+        <code id="qrUrl" class="qr-url"></code>
+      </div>
+      <div class="row">
+        <button id="btnQrPng" class="btn primary" type="button">Muat turun PNG</button>
+        <button id="btnQrCopy" class="btn" type="button">Salin pautan</button>
+      </div>
+      <div class="row">
+        <button id="btnQrSheet" class="btn" type="button">Cetak semua kod QR</button>
+      </div>
+    </div>
+
+    <!-- UJIAN -->
+    <div class="pane" id="pane-ujian" hidden>
+      <h2>Ujian kebolehgunaan</h2>
+      <p class="muted">Peserta diminta mencari lokasi sebenar. Masa direkodkan supaya pengalaman <em>dengan</em> dan <em>tanpa</em> MyPolyKKMap boleh dibandingkan.</p>
+
+      <div class="subtabs" data-for="ujian"><button class="sub is-active" data-sub="baharu" type="button">Ujian baharu</button><button class="sub" data-sub="keputusan" type="button">Keputusan</button><button class="sub" data-sub="rekod" type="button">Rekod</button></div>
+      <div class="sub-pane is-active" data-group="ujian" data-sub="baharu">
+      <div class="grid2">
+        <div class="field"><label for="tName">Nama / kod peserta</label><input id="tName" type="text" placeholder="cth. P01"></div>
+        <div class="field"><label for="tGroup">Kumpulan</label>
+          <select id="tGroup">
+            <option>Pelajar baharu</option><option>Pelajar senior</option><option>Pensyarah / staf</option><option>Pelawat</option>
+          </select></div>
+        <div class="field"><label for="tCond">Keadaan</label>
+          <select id="tCond">
+            <option value="dengan">Dengan MyPolyKKMap</option>
+            <option value="tanpa">Tanpa (papan tanda sahaja)</option>
+          </select></div>
+        <div class="field"><label for="tTask">Tugasan</label><select id="tTask"></select></div>
+      </div>
+
+      <div class="timer" aria-live="off">
+        <output id="tTimer">0.0 s</output>
+        <button id="tStart" class="btn primary" type="button">Mula</button>
+      </div>
+      <div id="tStopBox" class="stopbox" hidden>
+        <label for="tFound">Lokasi yang dijumpai peserta</label>
+        <select id="tFound"></select>
+        <button id="tStop" class="btn primary" type="button">Berhenti dan simpan</button>
+      </div>
+      <p id="tMsg" class="msg" aria-live="polite"></p>
+
+      <h3>Maklum balas selepas ujian</h3>
+      <p class="muted">Skala 1 (sangat tidak setuju) hingga 5 (sangat setuju).</p>
+      <div id="likert" class="likert"></div>
+      <button id="btnSurvey" class="btn" type="button">Simpan maklum balas</button>
+
+      </div>
+      <div class="sub-pane" data-group="ujian" data-sub="keputusan" hidden>
+      <h3>Ringkasan keputusan</h3>
+      <div id="summary" class="summary"></div>
+      </div>
+      <div class="sub-pane" data-group="ujian" data-sub="rekod" hidden>
+      <div class="table-wrap"><table id="records" class="records"></table></div>
+      <div class="row">
+        <button id="btnCsvTests" class="btn" type="button">Eksport ujian (CSV)</button>
+        <button id="btnCsvSurvey" class="btn" type="button">Eksport maklum balas (CSV)</button>
+        <button id="btnWipe" class="btn danger" type="button">Padam semua data</button>
+      </div>
+      </div>
+    </div>
+
+    <!-- TENTANG -->
+    <div class="pane" id="pane-tentang" hidden>
+      <div class="subtabs" data-for="tentang"><button class="sub is-active" data-sub="ringkasan" type="button">Ringkasan</button><button class="sub" data-sub="pasang" type="button">Cara pasang</button><button class="sub" data-sub="alat" type="button">Alat pasukan</button></div>
+      <div class="sub-pane is-active" data-group="tentang" data-sub="ringkasan">
+      <h2>Apa yang membezakan MyPolyKKMap</h2>
+      <p>Google Maps menunjukkan jalan raya. MyPolyKKMap menunjukkan <strong>jabatan, dewan dan kemudahan di dalam kampus</strong> dengan nama yang digunakan oleh warga politeknik.</p>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead><tr><th></th><th>Peta umum</th><th>MyPolyKKMap</th></tr></thead>
+          <tbody>
+            <tr><th>Nama lokasi</th><td>Nama komersial atau jalan</td><td>Jabatan, dewan, makmal, surau</td></tr>
+            <tr><th>Bermula dari</th><td>Pengguna perlu menaip lokasi</td><td>Imbas QR, titik mula sudah diketahui</td></tr>
+            <tr><th>Maklumat kemudahan</th><td>Terhad</td><td>Tandas, laluan OKU, tempat letak kereta</td></tr>
+            <tr><th>Dikemas kini oleh</th><td>Pihak luar</td><td>Pasukan kampus melalui satu fail data</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Sumbangan kepada tema</h3>
+      <ul class="plain">
+        <li><strong>Transformasi digital:</strong> peta digital menggantikan kebergantungan pada peta fizikal dan bantuan orang lain.</li>
+        <li><strong>Kecekapan operasi:</strong> masa mencari lokasi diukur melalui modul ujian.</li>
+        <li><strong>Kelestarian alam sekitar:</strong> peta kampus dan panduan lokasi tidak perlu dicetak berulang kali.</li>
+        <li><strong>Kampus pintar:</strong> akses melalui kod QR di lokasi strategik.</li>
+      </ul>
+
+      <h3>Fungsi yang disediakan</h3>
+      <ul class="plain">
+        <li><strong>Paparan lokasi:</strong> penanda bagi setiap bangunan dan kemudahan.</li>
+        <li><strong>Carian lokasi:</strong> carian nama dan tapisan kategori.</li>
+        <li><strong>Panduan arah:</strong> laluan jalan kaki dengan jarak, anggaran masa dan langkah. Jika perkhidmatan laluan tidak tersedia, arah kompas dan jarak garis lurus dipaparkan.</li>
+        <li><strong>Navigasi interaktif:</strong> tidak disediakan. Pengguna mengikuti laluan yang dipaparkan pada peta.</li>
+      </ul>
+
+      <h3>Had sistem</h3>
+      <ul class="plain">
+        <li>Laluan jalan kaki bergantung pada data OpenStreetMap. Laluan dalam kampus yang belum dipetakan mungkin tidak tepat.</li>
+        <li>Ketepatan GPS di antara bangunan boleh berubah. Kod QR &ldquo;Anda di sini&rdquo; memberi titik mula yang tepat.</li>
+        <li>Memerlukan sambungan internet.</li>
+      </ul>
+
+      <p class="muted">Peta &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">penyumbang OpenStreetMap</a>. Lapisan alternatif: Esri, OpenTopoMap. Laluan: <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">routing.openstreetmap.de</a>. Pustaka: Leaflet, qrcode-generator.</p>
+      <p class="muted">Projek DTA40274 Hospitality Project &middot; Kumpulan JPH22 &middot; Politeknik Kota Kinabalu.</p>
+</div>
+      <div class="sub-pane" data-group="tentang" data-sub="pasang" hidden>
+        <h2>Cara pasang pada telefon</h2>
+        <p class="muted">Aplikasi dipasang daripada pelayar, tanpa kedai aplikasi. Laman mesti diterbitkan di alamat https.</p>
+        <h3>Android (Chrome)</h3>
+        <ol class="plain"><li>Buka alamat laman MyPolyKKMap.</li><li>Tekan butang <strong>Pasang</strong> pada kad di tab Peta, atau menu (tiga titik) &gt; <strong>Pasang aplikasi</strong>.</li></ol>
+        <h3>iPhone (Safari)</h3>
+        <ol class="plain"><li>Buka alamat laman di Safari.</li><li>Tekan ikon <strong>Kongsi</strong> &gt; <strong>Tambah ke Skrin Utama</strong>.</li></ol>
+        <p class="muted">Selepas dipasang, antara muka dibuka walaupun tiada internet. Jubin peta, GPS dan laluan jalan kaki tetap memerlukan sambungan.</p>
+      </div>
+      <div class="sub-pane" data-group="tentang" data-sub="alat" hidden>
+        <h2>Alat pasukan</h2>
+        <h3>Pengurusan lokasi</h3>
+        <div id="admLock">
+          <p class="muted">Kunci PIN ini hanya kemudahan, bukan keselamatan sebenar. PIN demo: 1234 (tukar dalam <code>js/data.js</code>).</p>
+          <div class="row"><input id="admPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off"><button id="admOpen" class="btn primary" type="button">Buka</button></div>
+          <p id="admMsg" class="msg" aria-live="polite"></p>
+        </div>
+        <div id="admBox" hidden>
+          <p class="muted" id="admInfo"></p>
+          <p class="muted">Sesi admin kekal sehingga anda tekan Kunci admin atau tutup tab. Anda juga boleh terus menyeret penanda pada peta. Kedudukan baharu disimpan serta-merta.</p>
+          <div class="row"><select id="admSel" aria-label="Pilih lokasi"></select><button id="admNew" class="btn" type="button">Tambah lokasi</button><button id="admLockBtn" class="btn" type="button">Kunci admin</button></div>
+          <div class="row"><button id="admReset" class="btn danger" type="button">Pulihkan data asal</button><span class="muted">Padam semua suntingan admin dan kembali kepada <code>js/data.js</code>.</span></div>
+          <div class="grid2">
+            <div class="field"><label for="admId">ID (tidak boleh diubah, ada dalam kod QR)</label><input id="admId" type="text" readonly></div>
+            <div class="field"><label for="admName">Nama</label><input id="admName" type="text"></div>
+            <div class="field"><label for="admCat">Kategori</label><select id="admCat"></select></div>
+            <div class="field"><label for="admLat">Latitud</label><input id="admLat" type="text" inputmode="decimal"></div>
+            <div class="field"><label for="admLng">Longitud</label><input id="admLng" type="text" inputmode="decimal"></div>
+          </div>
+          <div id="admCatNew" class="card" hidden>
+            <div class="grid2">
+              <div class="field"><label for="acName">Nama kategori</label><input id="acName" type="text" placeholder="cth. Bengkel"></div>
+              <div class="field"><label for="acLetter">Huruf pada penanda (1-2)</label><input id="acLetter" type="text" maxlength="2" placeholder="cth. B"></div>
+              <div class="field"><label for="acColor">Warna penanda</label><input id="acColor" type="color" value="#0b6e6e"></div>
+            </div>
+            <button id="acAdd" class="btn primary" type="button">Tambah kategori</button>
+          </div>
+          <div class="field"><label for="admDesc">Keterangan</label><textarea id="admDesc" rows="3"></textarea></div>
+          <label class="check"><input id="admOku" type="checkbox"> Mesra OKU</label>
+          <div class="row"><button id="admPick" class="btn" type="button">Ketik kedudukan di peta</button><button id="admSave" class="btn primary" type="button">Simpan</button><button id="admDel" class="btn danger" type="button">Padam</button></div>
+          <h3>Terbitkan perubahan</h3>
+          <p class="muted">Perubahan disimpan dalam pelayar ini sahaja. Supaya pengguna lain nampak, jana <code>locations.json</code>, kemudian ganti fail lama di hosting (seret dan lepas pada Netlify).</p>
+          <div class="row"><button id="admExport" class="btn" type="button">Jana locations.json</button><button id="admDl" class="btn" type="button">Muat turun</button></div>
+          <textarea id="admOut" rows="6" readonly placeholder="locations.json dipaparkan di sini"></textarea>
+          <button id="admCopy" class="btn" type="button">Salin teks</button>
+        </div>
+      </div>
+        </div>
+  </aside>
+</main>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<section id="sheet" class="sheet" aria-hidden="true"></section>
+
+<script src="libs/leaflet/leaflet.js"></script>
+<script src="libs/qrcode.js"></script>
+<script src="js/data.js"></script>
+<script>
+/* Muatkan locations.json (jika ada) sebelum aplikasi bermula. Jika tiada, guna js/data.js. */
+(function(){function go(){var s=document.createElement('script');s.src='js/app.js';document.body.appendChild(s);}
+if(!/^https?:/.test(location.protocol)||!window.fetch){go();return;}
+fetch('locations.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+ if(Array.isArray(j)&&j.length)window.MPK_LOCATIONS=j;
+ else if(j&&Array.isArray(j.locations)&&j.locations.length){window.MPK_LOCATIONS=j.locations;if(j.categories)for(var k in j.categories)window.MPK_CATEGORIES[k]=j.categories[k];}}).catch(function(){}).then(go);})();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
