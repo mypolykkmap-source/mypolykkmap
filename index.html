@@ -29,11 +29,12 @@
 </header>
 
 <main class="app">
+  <div id="hereBadge" class="banner" role="status" hidden></div>
   <section class="map-wrap" aria-label="Peta kampus">
     <div id="map"></div>
     <div class="mtop">
       <label class="sr-only" for="q">Cari lokasi</label>
-      <input id="q" class="search" type="search" placeholder="Cari bangunan, jabatan atau kemudahan" autocomplete="off">
+      <input id="q" class="search" type="search" placeholder="Nak ke mana?" autocomplete="off">
       <div id="chips" class="chips" role="group" aria-label="Tapis kategori"></div>
     <div id="installCard" class="card install" hidden>
         <strong>Pasang MyPolyKKMap</strong>
@@ -43,13 +44,10 @@
     </div>
     <div id="tilewarn" class="tilewarn" hidden>Jubin peta tidak dapat dimuatkan. Semak sambungan internet anda.</div>
     <div class="map-tools">
-      <button id="btnUjian" type="button" title="Ujian kebolehgunaan">Ujian</button>
-      <button id="btnLocate" type="button" title="Cari lokasi saya">Lokasi saya</button>
-      <button id="btnFit" type="button" title="Papar seluruh kampus">Seluruh kampus</button>
+      <button id="btnLocate" type="button" title="Lokasi saya" aria-label="Lokasi saya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg><span class="sr-only">Lokasi saya</span></button>
+      <button id="btnFit" type="button" title="Lihat seluruh kampus" aria-label="Seluruh kampus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="sr-only">Seluruh kampus</span></button>
     </div>
   </section>
-
-  <div id="hereBadge" class="banner" hidden></div>
 
   <aside class="panel">
     <div class="grab" id="grab" role="button" tabindex="0" aria-expanded="false" aria-label="Senarai lokasi. Seret ke atas atau ke bawah, atau tekan untuk buka atau tutup">
@@ -82,22 +80,22 @@
       <ul id="list" class="list"></ul>
 
       <details class="tools" id="toolsBox">
-        <summary>Alat pasukan projek (penentukuran koordinat)</summary>
-        <p class="muted">Langkah 1: alih semua penanda ke kampus. Langkah 2: betulkan setiap bangunan.</p>
+        <summary>Betulkan kedudukan bangunan</summary>
+        <p class="muted">Langkah 1: alihkan semua pin ke kampus. Langkah 2: betulkan setiap bangunan.</p>
 
-        <h3>Langkah 1: letakkan kampus di lokasi betul</h3>
-        <p class="muted">Seret peta ke politeknik lalu tekan butang, atau tampal koordinat Google Maps.</p>
+        <h3>Langkah 1: letakkan kampus di tempat yang betul</h3>
+        <p class="muted">Seret peta ke politeknik lalu tekan butang, atau tampal lokasi daripada Google Maps.</p>
         <div class="row"><button id="btnShiftCenter" class="btn primary" type="button">Pindahkan ke tengah peta sekarang</button></div>
         <div class="row">
-          <label class="sr-only" for="shiftTo">Koordinat</label>
-          <input id="shiftTo" type="text" placeholder="cth. 6.0123, 116.1234">
+          <label class="sr-only" for="shiftTo">Lokasi Google Maps</label>
+          <input id="shiftTo" type="text" placeholder="Tampal lokasi Google Maps">
           <button id="btnShiftTo" class="btn" type="button">Pindahkan</button>
         </div>
 
         <h3>Langkah 2: betulkan setiap bangunan</h3>
-        <label class="check"><input id="editMode" type="checkbox"> Mod penyelaras (seret penanda)</label>
+        <label class="check"><input id="editMode" type="checkbox"> Alihkan pin pada peta</label>
         <h3>Langkah 3: simpan</h3>
-        <p class="muted">Simpan melalui Admin &gt; Lokasi.</p>
+        <p class="muted">Kedudukan pin disimpan secara automatik. Semak di Panel Staf &gt; Urus Lokasi.</p>
         <div hidden>
         <div class="row">
           <button id="btnExportCoords" class="btn" type="button">Jana JSON koordinat</button>
@@ -111,7 +109,7 @@
 
     <!-- UJIAN -->
     <div class="pane" id="pane-ujian" hidden>
-      <button id="ujBack" class="btn" type="button">&lsaquo; Peta</button>
+      <button id="ujBack" class="btn" type="button">&lsaquo; Menu</button>
       <h2>Ujian kebolehgunaan</h2>
       <p class="muted">Catat masa peserta mencari lokasi, dengan dan tanpa MyPolyKKMap.</p>
 
@@ -162,11 +160,50 @@
       </div>
     </div>
 
-    <!-- TENTANG -->
+    <!-- MENU -->
     <div class="pane" id="pane-tentang" hidden>
-      <div class="subtabs" data-for="tentang"><button class="sub is-active" data-sub="ringkasan" type="button">Ringkasan</button><button class="sub" data-sub="pasang" type="button">Cara pasang</button><button class="sub" data-sub="alat" type="button">Alat pasukan</button></div>
-      <div class="sub-pane is-active" data-group="tentang" data-sub="ringkasan">
-      <h2>Apa yang membezakan MyPolyKKMap</h2>
+      <h2>Menu</h2>
+
+      <section class="menu-sec" aria-labelledby="hCara">
+        <h3 id="hCara">Cara Guna</h3>
+        <ol class="howto">
+          <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span><div><b>Cari tempat</b><span>Taip nama, atau imbas kod QR di papan tanda.</span></div></li>
+          <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div><b>Tekan &ldquo;Tunjuk Jalan&rdquo;</b><span>Laluan jalan kaki terus dipaparkan pada peta.</span></div></li>
+          <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5.5" r="2"/><path d="M12 9v5l-3 6M12 14l3 6M8 11l4-2 4 2"/></svg></span><div><b>Ikut garisan merah</b><span>Berjalan mengikut garisan sehingga sampai.</span></div></li>
+        </ol>
+      </section>
+
+      <section class="menu-sec" id="menuInstallSec">
+        <h3>Pasang Aplikasi</h3>
+        <button id="menuInstall" class="btn primary big" type="button">Pasang di skrin utama</button>
+        <p class="muted">Buka terus dari telefon tanpa mencari pautan. Tiada kedai aplikasi diperlukan.</p>
+      </section>
+
+      <section class="menu-sec">
+        <h3>Ujian Kebolehgunaan</h3>
+        <p class="muted">Untuk ujian projek dan penyelidikan sahaja.</p>
+        <button id="btnUjian" class="btn big" type="button">Buka halaman ujian</button>
+      </section>
+
+      <section class="menu-sec">
+        <details class="staff" id="staffBox">
+          <summary>Log Masuk Staf</summary>
+          <div id="admLock">
+            <p class="muted">Masukkan PIN staf untuk mengurus lokasi dan kod QR.</p>
+            <div class="row"><input id="admPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="PIN staf" autocomplete="off"><button id="admOpen" class="btn primary" type="button">Masuk</button></div>
+            <p id="admMsg" class="msg" aria-live="polite"></p>
+          </div>
+          <div id="admOn" hidden>
+            <p class="msg ok">&#10003; Log masuk sebagai staf.</p>
+            <div class="row"><button id="admOpenWin" class="btn primary" type="button">Buka Panel Staf</button><button class="btn admLockBtn" type="button">Log keluar</button></div>
+          </div>
+        </details>
+      </section>
+
+      <details class="menu-sec about">
+        <summary>Tentang MyPolyKKMap</summary>
+        
+      <h3>Apa yang membezakan MyPolyKKMap</h3>
       <p>Google Maps menunjukkan jalan raya. MyPolyKKMap menunjukkan <strong>jabatan, dewan dan kemudahan di dalam kampus</strong> dengan nama yang digunakan oleh warga politeknik.</p>
       <div class="table-wrap">
         <table class="compare">
@@ -205,70 +242,59 @@
 
       <p class="muted">Peta &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">penyumbang OpenStreetMap</a>. Lapisan alternatif: Esri, OpenTopoMap. Laluan: <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">routing.openstreetmap.de</a>. Pustaka: Leaflet, qrcode-generator.</p>
       <p class="muted">Projek DTA40274 Hospitality Project &middot; Kumpulan JPH22 &middot; Politeknik Kota Kinabalu.</p>
-</div>
-      <div class="sub-pane" data-group="tentang" data-sub="pasang" hidden>
-        <h2>Cara pasang pada telefon</h2>
+
+        
+        <h3>Pasang secara manual</h3>
         <p class="muted">Pasang daripada pelayar. Perlukan alamat https.</p>
         <h3>Android (Chrome)</h3>
         <ol class="plain"><li>Buka alamat laman MyPolyKKMap.</li><li>Tekan butang <strong>Pasang</strong> pada kad di tab Peta, atau menu (tiga titik) &gt; <strong>Pasang aplikasi</strong>.</li></ol>
         <h3>iPhone (Safari)</h3>
         <ol class="plain"><li>Buka alamat laman di Safari.</li><li>Tekan ikon <strong>Kongsi</strong> &gt; <strong>Tambah ke Skrin Utama</strong>.</li></ol>
         <p class="muted">Berfungsi tanpa internet, kecuali peta dan laluan.</p>
-      </div>
-      <div class="sub-pane" data-group="tentang" data-sub="alat" hidden>
-        <h2>Alat pasukan</h2>
-        <h3>Pengurusan lokasi</h3>
-        <div id="admLock">
-          <p class="muted">Masukkan PIN admin.</p>
-          <div class="row"><input id="admPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off"><button id="admOpen" class="btn primary" type="button">Buka</button></div>
-          <p id="admMsg" class="msg" aria-live="polite"></p>
-        </div>
-<div id="admOn" hidden>
-          <p class="msg ok">Mod admin aktif.</p>
-          <div class="row"><button id="admOpenWin" class="btn primary" type="button">Buka alat admin</button><button class="btn admLockBtn" type="button">Kunci admin</button></div>
-        </div>
-      </div>
-        </div>
+      
+      </details>
+    </div>
   </aside>
 <div id="scanWin" class="awin scanpage" hidden role="region" aria-label="Imbas kod QR">
-  <div class="hd"><h2>Imbas kod QR</h2></div>
-  <div class="awin-body scan-body"><video id="scanVid" playsinline muted></video><p id="scanMsg" class="muted" aria-live="polite">Halakan kamera ke kod QR.</p></div>
+  <div class="hd"><h2>Imbas Kod QR</h2></div>
+  <div class="awin-body scan-body"><div class="scan-view"><video id="scanVid" playsinline muted></video><div class="scan-frame" aria-hidden="true"></div></div><p id="scanMsg" class="muted" aria-live="polite">Halakan kamera pada kod QR di papan tanda.</p></div>
 </div>
 </main>
     <nav class="tabs" role="tablist" aria-label="Menu utama">
       <button role="tab" class="tab is-active" data-tab="peta" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Peta</button>
-      <button role="tab" class="tab" data-tab="imbas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Imbas</button>
-      <button role="tab" class="tab" data-tab="tentang" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Tentang</button>
-      <button role="tab" class="tab" id="navAdmin" data-tab="admin" aria-selected="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/></svg>Admin</button>
+      <button role="tab" class="tab" data-tab="imbas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Imbas QR</button>
+      <button role="tab" class="tab" data-tab="tentang" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+      <button role="tab" class="tab" id="navAdmin" data-tab="admin" aria-selected="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/></svg>Staf</button>
     </nav>
-<div id="adminWin" class="awin" hidden role="dialog" aria-modal="true" aria-label="Alat admin">
-  <div class="hd" id="ahd"><span class="abar" aria-hidden="true"></span><h2>Alat admin</h2><button class="btn admLockBtn" type="button">Kunci</button><button id="admClose" class="btn" type="button">Tutup</button></div>
+<div id="adminWin" class="awin" hidden role="dialog" aria-modal="true" aria-label="Panel Staf">
+  <div class="hd" id="ahd"><span class="abar" aria-hidden="true"></span><h2>Panel Staf</h2><button class="btn admLockBtn" type="button">Log keluar</button><button id="admClose" class="btn" type="button">Tutup</button></div>
   <div class="awin-body">
-    <div class="subtabs" data-for="admin"><button class="sub is-active" data-sub="lokasi" type="button">Tempat</button><button class="sub" data-sub="kodqr" type="button">Kod QR</button><button class="sub" data-sub="terbit" type="button">Terbitkan<i id="pubDot" class="dotmark" hidden></i></button></div>
+    <div class="subtabs" data-for="admin"><button class="sub is-active" data-sub="lokasi" type="button">Urus Lokasi</button><button class="sub" data-sub="kodqr" type="button">Cetak Kod QR</button><button class="sub" data-sub="terbit" type="button">Simpan<i id="pubDot" class="dotmark" hidden></i></button></div>
 
     <div class="sub-pane is-active" data-group="admin" data-sub="lokasi">
       <div id="admListView">
-        <div class="row"><input id="admQ" type="search" placeholder="Cari tempat" aria-label="Cari tempat"><button id="admNew" class="btn primary" type="button">+ Tambah</button></div>
+        <div class="row"><input id="admQ" type="search" placeholder="Cari lokasi" aria-label="Cari lokasi"><button id="admNew" class="btn primary" type="button">+ Tambah Lokasi</button></div>
         <ul id="admList" class="list"></ul>
       </div>
       <div id="admEditView" hidden>
-        <button id="admBackBtn" class="btn" type="button">&lsaquo; Semua tempat</button>
-        <div class="field"><label for="admName">Nama</label><input id="admName" type="text"></div>
-        <div class="field"><label for="admCat">Jenis</label><select id="admCat"></select></div>
+        <button id="admBackBtn" class="btn" type="button">&lsaquo; Semua lokasi</button>
+        <div class="field"><label for="admName">Nama lokasi</label><input id="admName" type="text"></div>
+        <div class="field"><label for="admCat">Kategori</label><select id="admCat"></select></div>
         <div id="admCatNew" class="card" hidden>
           <div class="grid2">
-            <div class="field"><label for="acName">Nama jenis</label><input id="acName" type="text" placeholder="cth. Bengkel"></div>
+            <div class="field"><label for="acName">Nama kategori</label><input id="acName" type="text" placeholder="cth. Bengkel"></div>
             <div class="field"><label for="acLetter">Huruf (1-2)</label><input id="acLetter" type="text" maxlength="2" placeholder="B"></div>
             <div class="field"><label for="acColor">Warna</label><input id="acColor" type="color" value="#0b6e6e"></div>
           </div>
-          <button id="acAdd" class="btn primary" type="button">Tambah jenis</button>
+          <button id="acAdd" class="btn primary" type="button">Tambah kategori</button>
         </div>
         <div class="field"><label for="admDesc">Keterangan</label><textarea id="admDesc" rows="2"></textarea></div>
         <label class="check"><input id="admOku" type="checkbox"> Mesra OKU</label>
-        <div class="field"><label>Kedudukan</label><span class="muted">Seret penanda pada peta.</span><button id="admCenter" class="btn" type="button">Letak di tengah peta</button></div>
+        <div class="field"><label>Alihkan pin pada peta</label><span class="muted">Seret pin pada peta ke bangunan sebenar, atau tekan butang di bawah.</span><button id="admCenter" class="btn" type="button">Letak pin di tengah peta</button></div>
         <div class="row"><button id="admSave" class="btn primary" type="button">Simpan</button><button id="admDel" class="btn danger" type="button">Padam</button></div>
         <div id="admDelAsk" class="warn" hidden>Padam tempat ini? <span class="row"><button id="admDelYes" class="btn danger" type="button">Ya, padam</button><button id="admDelNo" class="btn" type="button">Batal</button></span></div>
-        <details class="adv"><summary>Lanjutan</summary>
+        <details class="adv"><summary>Tetapan teknikal (Lanjutan)</summary>
+          <p class="muted">Hanya untuk pembangun. Biasanya tidak perlu diubah.</p>
           <div class="grid2">
             <div class="field"><label for="admId">ID</label><input id="admId" type="text" readonly></div>
             <div class="field"><label for="admLat">Latitud</label><input id="admLat" type="text" inputmode="decimal"></div>
@@ -279,26 +305,29 @@
     </div>
 
     <div class="sub-pane" data-group="admin" data-sub="kodqr" hidden>
-      <div class="field"><label for="qrLoc">Tempat</label><select id="qrLoc"></select></div>
+      <div class="field"><label for="qrLoc">Pilih bangunan</label><select id="qrLoc"></select></div>
       <div class="seg" role="radiogroup" aria-label="Jenis kod">
-        <label><input type="radio" name="qrMode" value="at" checked><span>Anda di sini</span></label>
-        <label><input type="radio" name="qrMode" value="loc"><span>Tuju ke sini</span></label>
+        <label><input type="radio" name="qrMode" value="at" checked><span>Letak di dinding<small>Titik mula</small></span></label>
+        <label><input type="radio" name="qrMode" value="loc"><span>Kongsi pautan<small>Destinasi</small></span></label>
       </div>
-      <p class="muted" id="qrHint">Lekatkan di tempat ini. Peta dibuka dengan titik mula sudah ditetapkan.</p>
+      <p class="muted" id="qrHint">Cetak dan tampal di dinding tempat ini. Pelawat yang mengimbasnya terus tahu mereka berada di sini.</p>
       <div class="qr-preview"><canvas id="qrCanvas" width="10" height="10" aria-label="Pratonton kod QR"></canvas><code id="qrUrl" class="qr-url" hidden></code></div>
-      <div class="row"><button id="btnQrPng" class="btn primary" type="button">Muat turun</button><button id="btnQrSheet" class="btn" type="button">Cetak semua</button><button id="btnQrCopy" class="btn" type="button">Salin pautan</button></div>
-      <div class="field"><label for="qrBase">Alamat laman web</label><input id="qrBase" type="url" placeholder="https://contoh.com/mypolykkmap/"></div>
-      <p id="qrWarn" class="warn" hidden>Isi alamat laman web yang sebenar sebelum mencetak.</p>
+      <button id="btnQrPng" class="btn primary big" type="button">Muat Turun Poster</button>
+      <div class="row"><button id="btnQrSheet" class="btn" type="button">Cetak semua poster</button><button id="btnQrCopy" class="btn" type="button">Salin pautan</button></div>
+      <p id="qrWarn" class="warn" hidden>Isi alamat laman web yang sebenar (di bawah &ldquo;Tetapan teknikal&rdquo;) sebelum mencetak.</p>
+      <details class="adv"><summary>Tetapan teknikal (Lanjutan)</summary>
+        <div class="field"><label for="qrBase">Alamat laman web</label><input id="qrBase" type="url" placeholder="https://contoh.com/mypolykkmap/"></div>
+      </details>
     </div>
 
     <div class="sub-pane" data-group="admin" data-sub="terbit" hidden>
-      <p id="pubState" class="msg"></p>
-      <ol class="steps">
-        <li><strong>Muat turun data tempat</strong><div class="row"><button id="pubDl" class="btn primary" type="button">Muat turun</button><button id="pubCopy" class="btn" type="button">Salin</button></div></li>
-        <li><strong>Gantikan data lama di laman web</strong><span class="muted">Seret dan lepas data baharu pada hosting anda.</span></li>
-        <li><strong>Tandakan siap</strong><div class="row"><button id="pubDone" class="btn" type="button">Sudah dimuat naik</button></div></li>
-      </ol>
-      <details class="adv"><summary>Lanjutan</summary>
+      <p id="pubState" class="status" role="status"></p>
+      <h3>Muat Turun Sandaran (Backup)</h3>
+      <p class="muted">Fail ini mengandungi semua lokasi anda. Hantarkan kepada pembangun laman web supaya peta awam dikemas kini.</p>
+      <button id="pubDl" class="btn primary big" type="button">Muat Turun Sandaran (Backup)</button>
+      <div class="row"><button id="pubDone" class="btn" type="button">Tandakan sudah dikemas kini</button></div>
+      <details class="adv"><summary>Tetapan teknikal (Lanjutan)</summary>
+        <div class="row"><button id="pubCopy" class="btn" type="button">Salin data</button></div>
         <p class="muted">Padam semua suntingan dan kembali kepada senarai asal.</p>
         <button id="admReset" class="btn danger" type="button">Pulihkan data asal</button>
       </details>
