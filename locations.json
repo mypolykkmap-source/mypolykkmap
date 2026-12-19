@@ -1,0 +1,71 @@
+{
+  "categories": {
+    "pintu": {
+      "label": "Pintu masuk",
+      "short": "M",
+      "color": "#12263f"
+    },
+    "pentadbiran": {
+      "label": "Pentadbiran",
+      "short": "P",
+      "color": "#c8102e"
+    },
+    "jabatan": {
+      "label": "Jabatan akademik",
+      "short": "J",
+      "color": "#0b6e6e"
+    },
+    "kuliah": {
+      "label": "Bilik kuliah & makmal",
+      "short": "K",
+      "color": "#5b3fa0"
+    },
+    "perpustakaan": {
+      "label": "Perpustakaan",
+      "short": "L",
+      "color": "#9a5b00"
+    },
+    "kafeteria": {
+      "label": "Kafeteria",
+      "short": "F",
+      "color": "#b4442a"
+    },
+    "dewan": {
+      "label": "Dewan & bilik seminar",
+      "short": "D",
+      "color": "#1f5fae"
+    },
+    "surau": {
+      "label": "Surau",
+      "short": "S",
+      "color": "#2e7d4f"
+    },
+    "tandas": {
+      "label": "Tandas",
+      "short": "T",
+      "color": "#4a5a6a"
+    },
+    "parkir": {
+      "label": "Tempat letak kereta",
+      "short": "R",
+      "color": "#566573"
+    },
+    "luar": {
+      "label": "Kampus luar",
+      "short": "H",
+      "color": "#8a2d6b"
+    }
+  },
+  "locations": [
+    {
+      "id": "lokasi-mxsuij1d",
+      "name": "Pintu Utama",
+      "cat": "pintu",
+      "lat": 6.097299,
+      "lng": 116.162812,
+      "oku": false,
+      "verified": true,
+      "desc": ""
+    }
+  ]
+}
