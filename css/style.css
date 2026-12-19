@@ -255,27 +255,6 @@ body.framed #app { flex: 1; min-height: 0; }
   body.framed #app { flex: none; width: 390px; height: min(800px, calc(100% - 70px)); border: 10px solid #12263f; border-radius: 38px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.28); }
 }
 
-/* helaian senarai lokasi: boleh dikecilkan (seret atau butang anak panah) */
-.grab { display: none; }
-body[data-tab="peta"] .grab {
-  display: flex; align-items: center; justify-content: center; position: sticky; top: 0; z-index: 6;
-  height: 44px; margin: 0 -18px; padding: 0 18px; background: var(--surface);
-  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
-}
-.grab-bar { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
-.grab-btn {
-  position: absolute; right: 12px; top: 6px; width: 32px; height: 32px; display: grid; place-items: center;
-  border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); cursor: pointer; padding: 0;
-}
-.grab-btn svg { width: 18px; height: 18px; transition: transform .2s; }
-body.sheet-min .grab-btn svg { transform: rotate(180deg); }
-body[data-tab="peta"] .panel { padding-top: 0; }
-body[data-tab="peta"].sheet-min .panel { max-height: 44px; overflow: hidden; padding-bottom: 0; }
-body.sheet-drag .panel { overflow: hidden; transition: none !important; cursor: grabbing; }
-@media (prefers-reduced-motion: no-preference) {
-  body[data-tab="peta"] .panel { transition: max-height .25s ease; }
-}
-
 /* tetingkap alat admin */
 #app { position: relative; }
 .awin { position: absolute; inset: 0; z-index: 1500; background: var(--surface); display: flex; flex-direction: column; }
@@ -283,3 +262,53 @@ body.sheet-drag .panel { overflow: hidden; transition: none !important; cursor: 
 .awin .hd h2 { margin: 0; flex: 1; font-size: 1.1rem; color: #fff; }
 .awin-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px 24px; }
 body:not(.is-admin) #toolsBox, body:not(.is-admin) #calibNote { display: none !important; }
+
+/* helaian senarai lokasi: seret naik atau turun */
+.grab { position: sticky; top: 0; z-index: 4; background: var(--surface); margin: 0 -18px; padding: 8px 18px 6px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.grab:active { cursor: grabbing; }
+.grab-bar { display: block; width: 42px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 6px; }
+.grab .list-title { margin: 0; font-size: .95rem; }
+body:not([data-tab="peta"]) .grab { display: none; }
+body[data-tab="peta"] .panel { flex: none; max-height: none; padding-top: 0; overflow-y: auto; }
+body:not([data-tab="peta"]) .panel { height: auto !important; }
+.mtop .install { margin: 8px 0 0; background: var(--surface); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+
+/* tetingkap admin separa: peta kekal kelihatan di atas */
+.awin.split { inset: auto 0 0 0; height: 54%; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.3); overflow: hidden; }
+.awin.split .hd { padding: 8px 14px; }
+.awin.split .awin-body { padding-top: 10px; }
+
+.awin .hd { position: relative; touch-action: none; cursor: grab; padding-top: 16px; user-select: none; -webkit-user-select: none; }
+.abar { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 42px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.45); }
+
+.scan-body { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px 14px; overflow: hidden; }
+.scan-body video { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 12px; background: #000; }
+.scan-body p { margin: 0; text-align: center; font-weight: 600; }
+.map-tools { z-index: 700; }
+
+/* tab Imbas: halaman penuh, peta dibuka selepas imbasan berjaya */
+body[data-tab="imbas"] .panel, body[data-tab="imbas"] .top { display: none; }
+.awin.scanpage { inset: 0; height: auto; border-radius: 0; box-shadow: none; }
+.scanpage .hd { cursor: default; touch-action: auto; padding-top: 12px; }
+.scan-body p.ok { color: var(--ok); }
+@media (prefers-reduced-motion: no-preference) { .scanpage { animation: scanIn .2s ease; } }
+@keyframes scanIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* alat admin: reka bentuk ringkas */
+.awin .list .dot { width: 14px; height: 14px; border-radius: 50%; border: 0; box-shadow: none; }
+.adv { margin-top: 14px; }
+.adv summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+#admEditView > * { margin-top: 10px; }
+#admEditView .field { margin-top: 10px; }
+.steps { padding-left: 1.2rem; margin: .4rem 0; }
+.steps li { margin: 12px 0; }
+.steps li > strong { display: block; }
+.dotmark { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-left: 5px; vertical-align: middle; }
+#navAdmin.has-dot { position: relative; }
+#navAdmin.has-dot::after { content: ""; position: absolute; top: 6px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 10px 0 4px; }
+.seg label { flex: 1; text-align: center; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; }
+.seg span { display: block; padding: 9px 6px; font-weight: 600; font-size: .85rem; color: var(--muted); }
+.seg label:has(input:checked) span { background: var(--navy); color: #fff; }
+.seg label:has(input:focus-visible) span { outline: 3px solid var(--accent); outline-offset: -3px; }

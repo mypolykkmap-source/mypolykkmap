@@ -1,4 +1,4 @@
-var V='mpk-v2',FILES=['./','index.html','css/style.css','js/app.js','js/data.js','libs/leaflet/leaflet.js','libs/leaflet/leaflet.css','libs/qrcode.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
+var V='mpk-v2',FILES=['./','index.html','css/style.css','js/app.js','js/data.js','libs/leaflet/leaflet.js','libs/leaflet/leaflet.css','libs/qrcode.js','libs/jsQR.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(FILES)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
