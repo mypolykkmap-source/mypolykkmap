@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyPolyKKMap: set semula penanda</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #12263f; font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; color: #14202e; }
+  main { background: #fff; max-width: 460px; margin: 16px; padding: 24px 26px; border-radius: 12px; border-top: 5px solid #c8102e; }
+  h1 { margin: 0 0 8px; font-size: 1.3rem; }
+  p { margin: .4rem 0 .9rem; }
+  button, a.btn { display: inline-block; padding: 10px 16px; border-radius: 8px; border: 0; font: 600 1rem system-ui, sans-serif; cursor: pointer; text-decoration: none; }
+  #go { background: #c8102e; color: #fff; }
+  a.btn { background: #12263f; color: #fff; }
+  #out { margin-top: 14px; font-weight: 600; color: #1f7a4d; }
+  small { color: #5c6b7a; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Set semula penanda</h1>
+  <p>Ini memadam semua suntingan admin (lokasi, kategori tersuai, tentukuran) dalam pelayar ini, supaya MyPolyKKMap kembali kepada lokasi dalam <code>js/data.js</code>.</p>
+  <p><small>Data ujian kebolehgunaan dan maklum balas <strong>tidak</strong> dipadam.</small></p>
+  <button id="go" type="button">Set semula sekarang</button>
+  <p id="out" role="status"></p>
+  <a class="btn" id="back" href="index.html" hidden>Buka MyPolyKKMap</a>
+  <p><small>Buka fail ini dari folder yang sama dengan <code>index.html</code>, dan dalam pelayar yang sama. Jika selepas ini aplikasi masih tidak berfungsi, tekan Ctrl+F5.</small></p>
+</main>
+<script>
+document.getElementById('go').addEventListener('click', function () {
+  var keys = ['mpk_locs', 'mpk_cats', 'mpk_coords', 'mpk_shift', 'mpk_noinstall'], n = 0;
+  try { keys.forEach(function (k) { if (localStorage.getItem(k) !== null) n++; localStorage.removeItem(k); }); } catch (e) { document.getElementById('out').textContent = 'Pelayar menyekat storan. Cuba pelayar lain.'; return; }
+  try { sessionStorage.removeItem('mpk_admin'); sessionStorage.removeItem('mpk_admin_back'); } catch (e) {}
+  document.getElementById('out').textContent = 'Selesai. ' + n + ' set data dipadam.';
+  document.getElementById('back').hidden = false;
+});
+</script>
+</body>
+</html>
