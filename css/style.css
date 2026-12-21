@@ -235,6 +235,8 @@ body:not([data-tab="peta"]) .top { display: flex; }
   position: relative; z-index: 3; padding: 14px 18px 10px; }
 body:not([data-tab="peta"]) .map-wrap { display: none; }
 body:not([data-tab="peta"]) .panel { flex: 1; max-height: none; border-radius: 0; box-shadow: none; padding-top: 14px; }
+.banner { flex: none; background: var(--ok); color: #fff; padding: 12px 16px; font: 600 15px var(--f-body); }
+.banner::before { content: "\2713  "; }
 .map-tools { bottom: 14px; }
 .tabs { position: static; flex: none; gap: 0; margin: 0; padding: 0 0 env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--line); border-bottom: 0; background: var(--surface); }
 .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; border-bottom: 0; padding: 8px 0 10px; font-size: .75rem; }
@@ -280,6 +282,7 @@ body:not([data-tab="peta"]) .panel { height: auto !important; }
 .abar { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 42px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.45); }
 
 .scan-body { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px 14px; overflow: hidden; }
+.scan-body video { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 12px; background: #000; }
 .scan-body p { margin: 0; text-align: center; font-weight: 600; }
 .map-tools { z-index: 700; }
 
@@ -310,71 +313,8 @@ body[data-tab="imbas"] .panel, body[data-tab="imbas"] .top { display: none; }
 .seg label:has(input:checked) span { background: var(--navy); color: #fff; }
 .seg label:has(input:focus-visible) span { outline: 3px solid var(--accent); outline-offset: -3px; }
 
-/* =====================================================================
-   Reka bentuk mesra pengguna: Peta, Imbas QR, Menu
-   ===================================================================== */
-
-/* bar hijau "Anda di:" di atas peta */
-.banner { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--ok); color: #fff;
-  padding: 6px 8px 6px 14px; font: 600 .88rem var(--f-body); min-height: 36px; }
-.banner span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.banner button { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255,255,255,.2); color: #fff;
-  font: 400 1.4rem/1 var(--f-body); cursor: pointer; }
-.banner button:hover { background: rgba(255,255,255,.35); }
-body:not([data-tab="peta"]) .banner { display: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .banner { color: #08150e; } :root:not([data-theme="light"]) .banner button { color: #08150e; background: rgba(0,0,0,.15); } }
-:root[data-theme="dark"] .banner { color: #08150e; }
-
-/* carian besar dan mesra */
-.mtop .search { font-size: 1.02rem; padding-left: 46px; min-height: 50px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a99a8' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4.2-4.2'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: 16px center; background-size: 20px; }
-.mtop .chip { min-height: 36px; }
-
-/* butang peta: ikon bulat sahaja */
-.map-tools button { width: 46px; height: 46px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
-.map-tools button svg { width: 22px; height: 22px; }
-
-/* butang besar */
-.btn.big { display: block; width: 100%; min-height: 50px; padding: 12px 16px; font-size: 1.05rem; border-radius: 12px; text-align: center; }
-.card-actions { margin-top: 8px; }
-.card-actions .btn { flex: 1 1 auto; min-height: 42px; }
-#card .badges { margin: 6px 0 8px; }
-#card p { margin: .2rem 0 .8rem; }
-
-/* tab bawah */
-.tab { min-height: 56px; }
-.tab.is-active svg { stroke-width: 2.3; }
-
-/* halaman imbas: bingkai segi empat */
-.scan-body { gap: 12px; }
-.scan-view { position: relative; flex: 1; min-height: 0; border-radius: 14px; overflow: hidden; background: #000; }
-.scan-view video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.scan-frame { position: absolute; left: 50%; top: 50%; width: min(64%, 300px); aspect-ratio: 1; transform: translate(-50%, -50%);
-  border: 3px solid #fff; border-radius: 22px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.5); pointer-events: none; }
-.scan-body p { font-size: 1.02rem; }
-
-/* tab Menu */
-.menu-sec { border-top: 1px solid var(--line); padding: 4px 0 16px; margin-top: 8px; }
-.menu-sec > h3 { margin-top: .8rem; }
-#pane-tentang > h2 { margin-bottom: 0; }
-.howto { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: 12px; }
-.howto li { display: flex; gap: 14px; align-items: center; }
-.howto .ico { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: var(--soft); color: var(--accent); }
-.howto .ico svg { width: 24px; height: 24px; }
-.howto b { display: block; font-size: .98rem; }
-.howto span:not(.ico) { color: var(--muted); font-size: .85rem; }
-.staff summary, .about summary { cursor: pointer; font: 700 1.05rem var(--f-head); padding: 10px 0; }
-.staff[open] summary, .about[open] summary { margin-bottom: 4px; }
-.about { border-top: 1px solid var(--line); }
-.about.menu-sec { padding-bottom: 8px; }
-
-/* lencana status (Simpan Perubahan) */
-.status { margin: 0 0 6px; padding: 12px 14px; border-radius: 12px; font-weight: 600; }
-.status.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
-.status.warn { background: var(--warn-bg); color: var(--warn-ink); }
-
-/* pilihan jenis kod QR: dua baris */
-.seg span small { display: block; font-weight: 500; font-size: .72rem; opacity: .8; }
-.seg span { padding: 8px 6px; }
-.adv .muted { margin: .4rem 0; }
+/* putar peta */
+.map-tools { bottom: 38px; z-index: 1100; }
+.map-tools .rot { display: flex; gap: 6px; }
+.map-tools .rot button { flex: 1; padding: 8px 0; min-width: 40px; font-size: 1rem; line-height: 1; display: grid; place-items: center; }
+.map-tools .rot svg { width: 18px; height: 18px; color: var(--ink); transition: transform .1s; }

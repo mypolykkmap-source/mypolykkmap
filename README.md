@@ -20,9 +20,9 @@ Teknologi: HTML, CSS, JavaScript, [Leaflet](https://leafletjs.com/), peta [OpenS
 
 Koordinat dalam `js/data.js` ialah **anggaran**. Sebelum pembentangan:
 
-1. Buka `index.html`, log masuk staf (tab **Menu** > **Log Masuk Staf**), kemudian di tab **Peta** tekan **Tetapkan lokasi kampus** (atau lungsur ke **Betulkan kedudukan bangunan**).
+1. Buka `index.html`, tab **Peta**, tekan **Tetapkan lokasi kampus** (atau lungsur ke **Alat pasukan projek**).
 2. **Langkah 1:** seret dan zum peta sehingga tengah peta berada di Politeknik Kota Kinabalu (No. 4, Jalan Politeknik, KKIP Barat), kemudian tekan **Pindahkan ke tengah peta sekarang**. Atau tampal koordinat daripada Google Maps (klik kanan pada politeknik, klik nombor koordinat).
-3. **Langkah 2:** hidupkan **Alihkan pin pada peta** dan seret setiap penanda ke bangunan sebenar. Guna lapisan **Satelit** dan zum maksimum, serta pemerhatian di kampus.
+3. **Langkah 2:** hidupkan **Mod penyelaras** dan seret setiap penanda ke bangunan sebenar. Guna lapisan **Satelit** dan zum maksimum, serta pemerhatian di kampus.
 4. **Langkah 3:** tekan **Jana JSON koordinat**, salin, dan ganti nilai `lat` / `lng` dalam `js/data.js`.
 5. Ubah `verified: false` kepada `true` bagi lokasi yang telah disahkan.
 6. Semak nama jabatan, bilik kuliah dan makmal bertanda **CONTOH**, tambah atau buang mengikut keadaan sebenar. Ganti koordinat Bangunan Harum'mas.
@@ -41,8 +41,8 @@ Peta, GPS dan kod QR memerlukan alamat **https**. Membuka `index.html` terus dar
 
 ## Langkah 3: jana kod QR
 
-1. Panel Staf > **Cetak Kod QR**. Masukkan alamat laman yang telah diterbitkan di bawah **Tetapan teknikal (Lanjutan)**.
-2. Pilih bangunan dan jenis kod (**Letak di dinding** atau **Kongsi pautan**). Tekan **Muat Turun Poster**, atau **Cetak semua poster**.
+1. Tab **Kod QR**, masukkan alamat laman yang telah diterbitkan.
+2. Pilih lokasi dan jenis kod. Muat turun PNG, atau **Cetak semua kod QR**.
 3. Lekatkan kod "Anda di sini" di pintu masuk utama, kaunter pertanyaan, lobi pentadbiran, papan kenyataan dan kawasan pendaftaran pelajar baharu.
 4. Uji setiap kod dengan telefon sebenar.
 
@@ -50,7 +50,7 @@ Format pautan: `alamat#at=ID` (titik mula) dan `alamat#loc=ID` (destinasi). Kedu
 
 ## Langkah 4: ujian kebolehgunaan
 
-Halaman ujian (tab **Menu** > **Ujian Kebolehgunaan**) menyokong cadangan penyelia: minta peserta mencari Perpustakaan, Jabatan Pelancongan dan Hospitaliti dan Dewan Raflesia, rekod masa, kemudian bandingkan keadaan **dengan** dan **tanpa** MyPolyKKMap. Ulangi untuk setiap kumpulan (pelajar baharu, pelajar senior, staf, pelawat). Eksport CSV untuk analisis kekerapan, peratusan dan min dalam Bab 4.
+Tab **Ujian** menyokong cadangan penyelia: minta peserta mencari Perpustakaan, Jabatan Pelancongan dan Hospitaliti dan Dewan Raflesia, rekod masa, kemudian bandingkan keadaan **dengan** dan **tanpa** MyPolyKKMap. Ulangi untuk setiap kumpulan (pelajar baharu, pelajar senior, staf, pelawat). Eksport CSV untuk analisis kekerapan, peratusan dan min dalam Bab 4.
 
 Data disimpan dalam pelayar peranti yang digunakan. Gunakan satu peranti untuk seluruh sesi ujian, atau eksport CSV selepas setiap sesi.
 
@@ -87,3 +87,5 @@ Data peta: penyumbang OpenStreetMap (ODbL). Lapisan Esri dan satelit: Esri. Open
 - Tetapkan alamat hosting akhir SEBELUM mencetak kod QR.
 
 - **Kategori tersuai**: dalam Pengurusan lokasi, pilih `+ Tambah kategori baharu...` pada senarai Kategori, isi nama, huruf dan warna. `locations.json` kini mengandungi `categories` dan `locations`; fail lama (senarai lokasi sahaja) masih diterima.
+
+- **Putar peta**: dua jari (telefon), Shift + roda tetikus (komputer), atau butang putar. Butang kompas memulihkan arah utara. Pemalam leaflet-rotate berlesen GPL-3.0.

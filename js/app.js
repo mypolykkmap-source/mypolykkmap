@@ -85,7 +85,7 @@
   var byId = {}; locs.forEach(function (l) { byId[l.id] = l; });
 
   /* ---------- peta ---------- */
-  var map = L.map('map', { zoomControl: false }).setView(window.MPK_CENTER, 17);
+  var map = L.map('map', { zoomControl: false, rotate: true, bearing: 0, touchRotate: true, shiftKeyRotate: true, pitchDrag: false, rotateControl: false }).setView(window.MPK_CENTER, 17);
   L.control.zoom({ position: 'bottomleft' }).addTo(map);
   /* Lapisan asas. Pelayan jubin OSM rasmi menyekat permintaan tanpa Referer
      (fail setempat), jadi ia hanya berfungsi apabila laman dibuka melalui http(s). */
@@ -137,7 +137,7 @@
       var p = m.getLatLng();
       l.lat = +p.lat.toFixed(6); l.lng = +p.lng.toFixed(6); l.verified = true;
       overrides[l.id] = [l.lat, l.lng]; store.set('mpk_coords', overrides);
-      toast('\u2713 ' + l.name + ' dikemas kini');
+      toast(l.name + ' dikemas kini');
     });
     m.addTo(map);
     markers[l.id] = m;
@@ -175,15 +175,10 @@
   $('#btnLocate').addEventListener('click', function () { locate(); });
 
   /* ---------- senarai, carian, kategori ---------- */
-  var CHIP_LABEL = { pintu: 'Pintu', pentadbiran: 'Pejabat', jabatan: 'Jabatan', kuliah: 'Kuliah', perpustakaan: 'Pustaka',
-    kafeteria: 'Makan', dewan: 'Dewan', surau: 'Surau', tandas: 'Tandas', parkir: 'Parkir', luar: 'Luar' };
-  var CHIP_FIRST = ['jabatan', 'dewan', 'kafeteria', 'surau', 'tandas', 'parkir'];
   function renderChips() {
     var h = '<button class="chip" type="button" data-cat="semua" aria-pressed="' + (state.cat === 'semua') + '">Semua</button>';
-    var keys = Object.keys(CATS);
-    var order = CHIP_FIRST.filter(function (k) { return CATS[k]; }).concat(keys.filter(function (k) { return CHIP_FIRST.indexOf(k) === -1; }));
-    order.forEach(function (k) {
-      h += '<button class="chip" type="button" data-cat="' + k + '" title="' + esc(CATS[k].label) + '" aria-pressed="' + (state.cat === k) + '">' + esc(CHIP_LABEL[k] || CATS[k].label) + '</button>';
+    Object.keys(CATS).forEach(function (k) {
+      h += '<button class="chip" type="button" data-cat="' + k + '" aria-pressed="' + (state.cat === k) + '">' + esc(CATS[k].label) + '</button>';
     });
     $('#chips').innerHTML = h;
   }
@@ -231,21 +226,18 @@
     setSheet(true);
     if (pan !== false) map.setView([l.lat, l.lng], Math.max(map.getZoom(), 18));
     var c = CATS[l.cat];
-    var h = '<h2>' + esc(l.name) + '</h2>' +
+    var h = '<h2>' + esc(l.name) + '</h2><div class="muted">' + esc(c.label) + '</div>' +
       '<div class="badges">' +
       (l.oku ? '<span class="badge ok">Mesra OKU</span>' : '') +
-      '<span class="badge">' + esc(c.label) + '</span>' +
-      (adminOn && !l.verified ? '<span class="badge warn">Kedudukan belum disahkan</span>' : '') +
+      (l.verified ? '<span class="badge ok">Koordinat disahkan</span>' : '<span class="badge warn">Koordinat belum disahkan</span>') +
       '</div><p>' + esc(l.desc) + '</p>' +
-      '<button class="btn primary big" type="button" id="cGo">Tunjuk Jalan</button>' +
-      '<div class="row card-actions"><button class="btn" type="button" id="cHere">' + (state.here === id ? '&#10003; Anda di sini' : 'Saya di Sini') + '</button>' +
+      '<div class="row"><button class="btn primary" type="button" id="cGo">Tunjuk arah</button>' +
       (adminOn ? '<button class="btn" type="button" id="cQr">Kod QR</button>' : '') +
-      '<button class="btn" type="button" id="cShare">Kongsi pautan</button></div>';
+      '<button class="btn" type="button" id="cShare">Salin pautan</button></div>';
     var card = $('#card'); card.innerHTML = h; card.hidden = false;
     $('#cGo').addEventListener('click', function () { openRoute(); });
-    $('#cHere').addEventListener('click', function () { setHere(id); $('#cHere').innerHTML = '&#10003; Anda di sini'; });
     if ($('#cQr')) $('#cQr').addEventListener('click', function () { $('#qrLoc').value = id; openAdmin('kodqr'); });
-    $('#cShare').addEventListener('click', function () { copyText(buildUrl(id, 'loc'), '\u2713 Pautan disalin'); });
+    $('#cShare').addEventListener('click', function () { copyText(buildUrl(id, 'loc'), 'Pautan disalin'); });
     renderFromSelect();
     $('#routeBox').hidden = true;
     clearRoute();
@@ -255,30 +247,6 @@
     }
   }
   function hashFor(id) { return 'loc=' + id + (state.here ? '&at=' + state.here : ''); }
-  /* ---------- "Anda di sini": bar hijau di atas peta ---------- */
-  function showHere() {
-    var b = $('#hereBadge');
-    if (!state.here || !byId[state.here]) { b.hidden = true; b.innerHTML = ''; return; }
-    b.innerHTML = '<span>\uD83D\uDCCD Anda di: ' + esc(byId[state.here].name) + '</span>' +
-      '<button id="hereClear" type="button" aria-label="Buang titik mula">&times;</button>';
-    b.hidden = false;
-  }
-  function syncHash() {
-    var h = state.selected ? hashFor(state.selected) : (state.here ? 'at=' + state.here : '');
-    if (!history.replaceState) return;
-    try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) { /* abaikan */ }
-  }
-  function setHere(id) {
-    if (!byId[id]) return;
-    state.here = id; showHere(); refreshIcons(); renderFromSelect(); syncHash();
-    toast('\u2713 Anda ditetapkan di: ' + byId[id].name);
-  }
-  function clearHere() {
-    state.here = null; showHere(); refreshIcons(); renderFromSelect(); syncHash();
-    if ($('#cHere')) $('#cHere').innerHTML = 'Saya di Sini';
-    toast('\u2713 Titik mula dibuang');
-  }
-  $('#hereBadge').addEventListener('click', function (e) { if (e.target.closest('#hereClear')) clearHere(); });
 
   /* ---------- panduan arah ---------- */
   function renderFromSelect() {
@@ -292,7 +260,7 @@
   function openRoute() {
     $('#routeBox').hidden = false;
     $('#routeBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    findRoute();   /* titik mula: lokasi 'Saya di Sini' jika ada, jika tidak GPS */
+    if (state.here && state.here !== state.selected) findRoute();
   }
   var TURN = { 'left': 'Belok kiri', 'right': 'Belok kanan', 'straight': 'Terus', 'slight left': 'Condong ke kiri',
     'slight right': 'Condong ke kanan', 'sharp left': 'Belok kiri tajam', 'sharp right': 'Belok kanan tajam', 'uturn': 'Pusing balik' };
@@ -355,11 +323,10 @@
     var h = (location.hash || '').replace('#', '');
     if (!h) return;
     var p = {}; h.split('&').forEach(function (kv) { var a = kv.split('='); p[a[0]] = a[1]; });
-    if (((p.at && byId[p.at]) || (p.loc && byId[p.loc])) && document.body.getAttribute('data-tab') !== 'peta') showTab('peta');   /* pautan QR sentiasa dibuka pada peta */
     if (p.at && byId[p.at]) {
       state.here = p.at;
-      showHere();
-      toast('\uD83D\uDCCD Anda di: ' + byId[p.at].name);
+      var b = $('#hereBadge'); b.textContent = 'Anda di sini: ' + byId[p.at].name; b.hidden = false;
+      toast('Anda di sini: ' + byId[p.at].name);
       if (!p.loc) { map.setView([byId[p.at].lat, byId[p.at].lng], 18); }
     }
     if (p.loc && byId[p.loc]) {
@@ -373,9 +340,8 @@
   function showTab(name) {
     if (name !== 'imbas' && !$('#scanWin').hidden) closeScan();
     if (name === 'admin') { openAdmin('lokasi'); return; }
-    var litTab = name === 'ujian' ? 'tentang' : name;
     $$('.tab').forEach(function (t) {
-      var on = t.getAttribute('data-tab') === litTab;
+      var on = t.getAttribute('data-tab') === name;
       t.classList.toggle('is-active', on); t.setAttribute('aria-selected', on);
     });
     $$('.pane').forEach(function (p) {
@@ -440,11 +406,11 @@
   $('#qrLoc').addEventListener('change', renderQr);
   $('#qrBase').addEventListener('input', renderQr);
   $$('input[name="qrMode"]').forEach(function (r) { r.addEventListener('change', renderQr); });
-  $('#btnQrCopy').addEventListener('click', function () { copyText($('#qrUrl').textContent, '\u2713 Pautan disalin'); });
+  $('#btnQrCopy').addEventListener('click', function () { copyText($('#qrUrl').textContent, 'Pautan disalin'); });
   $('#btnQrPng').addEventListener('click', function () {
     var l = byId[$('#qrLoc').value];
     makeQrCanvas(l, qrMode(), true).toBlob(function (b) {
-      download('QR-' + qrMode() + '-' + l.id + '.png', b); toast('\u2713 Poster dimuat turun');
+      download('QR-' + qrMode() + '-' + l.id + '.png', b);
     }, 'image/png');
   });
   $('#btnQrSheet').addEventListener('click', function () {
@@ -575,14 +541,14 @@
   $('#editMode').addEventListener('change', function (e) {
     state.edit = e.target.checked;
     locs.forEach(function (l) { var d = markers[l.id].dragging; if (state.edit) d.enable(); else d.disable(); });
-    toast(state.edit ? 'Seret pin ke bangunan sebenar' : 'Alihkan pin dimatikan');
+    toast(state.edit ? 'Seret penanda ke kedudukan sebenar' : 'Mod penyelaras dimatikan');
   });
   $('#btnExportCoords').addEventListener('click', function () {
     $('#coordsOut').value = JSON.stringify(locs.map(function (l) { return { id: l.id, lat: l.lat, lng: l.lng, verified: l.verified }; }), null, 2);
   });
   $('#btnCopyCoords').addEventListener('click', function () {
     if (!$('#coordsOut').value) $('#btnExportCoords').click();
-    copyText($('#coordsOut').value, '\u2713 Disalin');
+    copyText($('#coordsOut').value, 'Disalin');
   });
   $('#btnResetCoords').addEventListener('click', function () {
     store.set('mpk_coords', {}); store.set('mpk_shift', null); store.set('mpk_locs', null); location.reload();
@@ -591,17 +557,16 @@
   /* Alihkan seluruh kampus ke lokasi sebenar (langkah pertama penentukuran). */
   function moveCampusTo(lat, lng) {
     if (!(lat > 3 && lat < 8 && lng > 114 && lng < 120)) {
-      toast('Lokasi di luar Sabah. Semak semula (contoh: 6.0123, 116.1234).'); return;
+      toast('Koordinat di luar Sabah. Semak semula (contoh: 6.0123, 116.1234).'); return;
     }
     var c = baseCentroid();
     store.set('mpk_shift', [lat - c[0], lng - c[1]]);
     store.set('mpk_coords', {});
-    ss('mpk_flash', '\u2713 Kampus berjaya dialihkan');
     location.reload();
   }
   $('#btnShiftTo').addEventListener('click', function () {
     var m = $('#shiftTo').value.match(/(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)/);
-    if (!m) { toast('Tampal lokasi dalam bentuk: 6.0123, 116.1234'); return; }
+    if (!m) { toast('Tampal koordinat dalam bentuk: 6.0123, 116.1234'); return; }
     moveCampusTo(parseFloat(m[1]), parseFloat(m[2]));
   });
   $('#btnShiftCenter').addEventListener('click', function () {
@@ -614,7 +579,7 @@
 
 
   $('#btnUjian').addEventListener('click', function () { showTab('ujian'); });
-  $('#ujBack').addEventListener('click', function () { showTab('tentang'); });
+  $('#ujBack').addEventListener('click', function () { showTab('peta'); });
 
   /* ---------- sub-tab (Tentang, Ujian) ---------- */
   $$('.subtabs').forEach(function (bar) {
@@ -642,24 +607,24 @@
   function paintDirty() {
     var d = !!store.get('mpk_dirty', false);
     $('#navAdmin').classList.toggle('has-dot', d); $('#pubDot').hidden = !d;
-    $('#pubState').textContent = d ? 'Semua perubahan disimpan di peranti ini. Laman web awam belum dikemas kini.' : '\u2713 Tiada perubahan baharu. Laman web sudah terkini.';
-    $('#pubState').className = 'status ' + (d ? 'warn' : 'ok');
+    $('#pubState').textContent = d ? 'Ada perubahan belum diterbitkan.' : 'Semua sudah dikemas kini.';
+    $('#pubState').className = 'msg ' + (d ? 'bad' : 'ok');
   }
   function catOpts(sel) {
-    $('#admCat').innerHTML = Object.keys(CATS).map(function (k) { return '<option value="' + k + '">' + esc(CATS[k].label) + '</option>'; }).join('') + '<option value="__new">+ Kategori baharu...</option>';
+    $('#admCat').innerHTML = Object.keys(CATS).map(function (k) { return '<option value="' + k + '">' + esc(CATS[k].label) + '</option>'; }).join('') + '<option value="__new">+ Jenis baharu...</option>';
     if (sel) $('#admCat').value = sel;
   }
   $('#admCat').addEventListener('change', function () { var n = $('#admCat').value === '__new'; $('#admCatNew').hidden = !n; if (n) $('#acName').focus(); });
   $('#acAdd').addEventListener('click', function () {
     var name = $('#acName').value.trim();
-    if (!name) { toast('Isi nama kategori.'); return; }
+    if (!name) { toast('Isi nama jenis.'); return; }
     var key = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('jenis-' + Date.now().toString(36));
     while (CATS[key]) key += '-2';
     var lt = $('#acLetter').value.trim();
     CATS[key] = { label: name, short: (lt || name).substr(0, lt.length > 1 ? 2 : 1).toUpperCase(), color: $('#acColor').value || '#444444' };
     customCats[key] = CATS[key]; store.set('mpk_cats', customCats); store.set('mpk_dirty', true); paintDirty();
     catOpts(key); $('#admCatNew').hidden = true; $('#acName').value = ''; $('#acLetter').value = '';
-    toast('\u2713 Kategori ditambah');
+    toast('Jenis ditambah.');
   });
 
   function renderAdmList() {
@@ -668,7 +633,7 @@
     $('#admList').innerHTML = rows.map(function (l) {
       var c = CATS[l.cat] || { label: '', color: '#666' };
       return '<li><button type="button" data-id="' + esc(l.id) + '"><span class="dot" style="background:' + c.color + '"></span><span><span class="nm">' + esc(l.name) + '</span><br><span class="ct">' + esc(c.label) + '</span></span></button></li>';
-    }).join('') || '<li class="muted" style="padding:8px">Tiada lokasi.</li>';
+    }).join('') || '<li class="muted" style="padding:8px">Tiada tempat.</li>';
   }
   $('#admQ').addEventListener('input', renderAdmList);
   $('#admList').addEventListener('click', function (e) { var b = e.target.closest('button[data-id]'); if (b) openEdit(b.getAttribute('data-id')); });
@@ -718,36 +683,36 @@
   $('#admSave').addEventListener('click', function () {
     var l = byAdm(admCurId); if (!l) return;
     var name = $('#admName').value.trim(), lat = parseFloat($('#admLat').value), lng = parseFloat($('#admLng').value);
-    if (!name) { toast('Isi nama lokasi dahulu.'); return; }
-    if (!(lat > 3 && lat < 8 && lng > 114 && lng < 120)) { toast('Pin berada di luar Sabah. Alihkan pin ke dalam kampus.'); return; }
+    if (!name) { toast('Isi nama tempat.'); return; }
+    if (!(lat > 3 && lat < 8 && lng > 114 && lng < 120)) { toast('Kedudukan di luar Sabah.'); return; }
     l.name = name; l.cat = $('#admCat').value === '__new' ? l.cat : $('#admCat').value; l.lat = lat; l.lng = lng;
     l.desc = $('#admDesc').value.trim(); l.oku = $('#admOku').checked; l.verified = true; admNewId = null;
-    persist(); ss('mpk_flash', '\u2713 Lokasi berjaya disimpan'); toast('\u2713 Lokasi berjaya disimpan'); admBack(); setTimeout(function () { location.reload(); }, 500);
+    persist(); toast('Disimpan.'); admBack(); setTimeout(function () { location.reload(); }, 500);
   });
   $('#admDel').addEventListener('click', function () { $('#admDelAsk').hidden = false; });
   $('#admDelNo').addEventListener('click', function () { $('#admDelAsk').hidden = true; });
   $('#admDelYes').addEventListener('click', function () {
     if (admCurId === admNewId) { closeEdit(); return; }
     adm = adm.filter(function (l) { return l.id !== admCurId; });
-    persist(); ss('mpk_flash', '\u2713 Lokasi dipadam'); admBack(); location.reload();
+    persist(); admBack(); location.reload();
   });
 
   /* Terbitkan */
   function pubJson() { return JSON.stringify({ categories: CATS, locations: adm.filter(function (l) { return l.id !== admNewId; }) }, null, 2); }
-  $('#pubDl').addEventListener('click', function () { download('locations.json', new Blob([pubJson()], { type: 'application/json' })); toast('\u2713 Sandaran dimuat turun'); });
-  $('#pubCopy').addEventListener('click', function () { copyText(pubJson(), '\u2713 Data disalin'); });
-  $('#pubDone').addEventListener('click', function () { store.set('mpk_dirty', false); paintDirty(); toast('\u2713 Ditandakan sudah dikemas kini'); });
+  $('#pubDl').addEventListener('click', function () { download('locations.json', new Blob([pubJson()], { type: 'application/json' })); });
+  $('#pubCopy').addEventListener('click', function () { copyText(pubJson(), 'Data disalin'); });
+  $('#pubDone').addEventListener('click', function () { store.set('mpk_dirty', false); paintDirty(); toast('Selesai.'); });
   var admResetArmed = false;
   $('#admReset').addEventListener('click', function () {
     var b = $('#admReset');
     if (!admResetArmed) { admResetArmed = true; b.textContent = 'Tekan sekali lagi'; setTimeout(function () { admResetArmed = false; b.textContent = 'Pulihkan data asal'; }, 4000); return; }
-    store.set('mpk_locs', null); store.set('mpk_cats', null); store.set('mpk_dirty', false); admBack(); ss('mpk_flash', '\u2713 Data asal dipulihkan'); location.reload();
+    store.set('mpk_locs', null); store.set('mpk_cats', null); store.set('mpk_dirty', false); admBack(); location.reload();
   });
 
   /* Kod QR: penerangan ringkas ikut jenis */
   $$('input[name="qrMode"]').forEach(function (r) {
     r.addEventListener('change', function () {
-      $('#qrHint').textContent = qrMode() === 'at' ? 'Cetak dan tampal di dinding tempat ini. Pelawat yang mengimbasnya terus tahu mereka berada di sini.' : 'Untuk brosur atau dikongsi melalui WhatsApp. Peta terbuka terus pada tempat ini.';
+      $('#qrHint').textContent = qrMode() === 'at' ? 'Lekatkan di tempat ini. Peta dibuka dengan titik mula sudah ditetapkan.' : 'Untuk brosur atau kongsi. Peta dibuka pada tempat ini.';
     });
   });
 
@@ -759,11 +724,11 @@
       m.on('dragend', function () {
         var o = byAdm(l.id); if (!o) return;
         var p = m.getLatLng(); o.lat = +p.lat.toFixed(6); o.lng = +p.lng.toFixed(6); o.verified = true;
-        persist(); toast('\u2713 Kedudukan ' + l.name + ' disimpan');
+        persist();
         if (admCurId === l.id) { $('#admLat').value = o.lat; $('#admLng').value = o.lng; }
       });
     });
-    toast('Mod staf: seret pin untuk alih.');
+    toast('Mod admin: seret penanda untuk alih.');
   }
 
   /* Sesi admin kekal (walaupun halaman dimuat semula) sehingga admin menekan Kunci atau menutup tab. */
@@ -772,7 +737,6 @@
     adminOn = true; document.body.classList.add('is-admin');
     $('#admLock').hidden = true; $('#admOn').hidden = false; $('#navAdmin').hidden = false;
     renderAdmList(); paintDirty(); admDrag(); ss('mpk_admin', '1');
-    var sb = $('#staffBox'); if (sb) sb.open = true;
   }
   function openAdmin(sub) {
     if (!adminOn) return;
@@ -782,11 +746,9 @@
     if (sub === 'kodqr') renderQr(); else if (sub === 'lokasi') { if (admCurId) adminFocus(admCurId); else renderAdmList(); }
   }
   $('#admOpen').addEventListener('click', function () {
-    if ($('#admPin').value === PIN) { admUnlock(); toast('\u2713 Log masuk staf berjaya'); }
+    if ($('#admPin').value === PIN) admUnlock();
     else { $('#admMsg').textContent = 'PIN salah.'; $('#admMsg').className = 'msg bad'; }
   });
-
-  $('#admPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#admOpen').click(); });
 
   /* tetingkap admin boleh diseret naik atau turun supaya peta sentiasa boleh dilihat */
   var aw = $('#adminWin'), ahd = $('#ahd'), aDrag = false, aMoved = false, aY = 0, aStart = 0;
@@ -821,7 +783,7 @@
   function closeScan() { stopScan(); scanWin.hidden = true; }
   function scanFound(text) {
     var m = String(text).match(/#((?:at|loc)=[A-Za-z0-9_&=-]+)/);
-    if (!m) { scanSay('Kod ini bukan untuk MyPolyKKMap. Cuba kod lain.'); return false; }
+    if (!m) { scanSay('Bukan kod MyPolyKKMap.'); return false; }
     stopScan(); scanSay('Berjaya! Membuka peta...', true);
     setTimeout(function () {
       closeScan();
@@ -841,12 +803,22 @@
     scanTimer = setTimeout(scanTick, 150);
   }
   function startScan() {
-    scanWin.hidden = false; scanSay('Halakan kamera pada kod QR di papan tanda.');
+    scanWin.hidden = false; scanSay('Halakan kamera ke kod QR.');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.jsQR) { scanSay('Kamera tidak tersedia. Guna kamera telefon biasa.'); return; }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (s) {
       if (document.body.getAttribute('data-tab') !== 'imbas') { s.getTracks().forEach(function (t) { t.stop(); }); return; }
       scanStream = s; scanVid.srcObject = s; scanVid.play(); scanTick();
     }).catch(function () { scanSay('Kamera disekat. Benarkan kamera, atau guna kamera telefon biasa.'); });
+  }
+
+  /* ---------- putar peta 360 darjah: dua jari, Shift + roda tetikus, atau butang ---------- */
+  function turn(d) { map.setBearing(map.getBearing() + d, { animate: true, duration: 0.25 }); }
+  $('#rotL').addEventListener('click', function () { turn(-15); });
+  $('#rotR').addEventListener('click', function () { turn(15); });
+  $('#btnNorth').addEventListener('click', function () { map.resetNorth(); });
+  map.on('rotate', function () { $('#btnNorth svg').style.transform = 'rotate(' + (-map.getBearing()) + 'deg)'; });
+  if ('ontouchstart' in window && !store.get('mpk_hint_rot', false)) {
+    store.set('mpk_hint_rot', true); setTimeout(function () { toast('Putar peta dengan dua jari.'); }, 1500);
   }
 
   /* ---------- kad pasang (PWA) ---------- */
@@ -859,18 +831,17 @@
   }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; showInstall(); });
   if (iOS && /^https?:/.test(location.protocol)) { showInstall('Tekan ikon Kongsi, kemudian Tambah ke Skrin Utama.'); $('#btnInstall').hidden = true; }
-  function installNow() {
-    if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; $('#installCard').hidden = true; }); return; }
-    if (standalone) { toast('Aplikasi sudah dipasang.'); return; }
-    if (iOS) { toast('Tekan ikon Kongsi, kemudian Tambah ke Skrin Utama.'); return; }
-    toast('Buka menu pelayar, kemudian pilih Pasang aplikasi.');
-  }
-  $('#btnInstall').addEventListener('click', installNow);
-  $('#menuInstall').addEventListener('click', installNow);
-  if (standalone) $('#menuInstallSec').hidden = true;
+  $('#btnInstall').addEventListener('click', function () {
+    if (!deferred) { toast('Buka menu pelayar, kemudian pilih Pasang aplikasi.'); return; }
+    deferred.prompt(); deferred.userChoice.then(function () { deferred = null; $('#installCard').hidden = true; });
+  });
   $('#btnInstallLater').addEventListener('click', function () { store.set('mpk_noinstall', true); $('#installCard').hidden = true; });
   window.addEventListener('offline', function () { toast('Anda luar talian. Peta dan laluan memerlukan internet.'); });
 
+  if (ss('mpk_admin') === '1') {
+    admUnlock();
+    if (ss('mpk_admin_back') === '1') { ss('mpk_admin_back', null); openAdmin('lokasi'); }
+  }
 
 
   /* ---------- helaian senarai lokasi: seret naik atau turun, permulaan sentiasa tertutup ---------- */
@@ -913,10 +884,4 @@
   /* ---------- mula ---------- */
   renderChips(); renderList(); renderFromSelect(); renderQr(); renderTests();
   applyHash();
-  /* Pulihkan sesi staf (selepas semua komponen sedia, supaya tiada ralat semasa muat semula) */
-  if (ss('mpk_admin') === '1') {
-    admUnlock();
-    if (ss('mpk_admin_back') === '1') { ss('mpk_admin_back', null); openAdmin('lokasi'); }
-  }
-  var flash = ss('mpk_flash'); if (flash) { ss('mpk_flash', null); toast(flash); }
 })();
