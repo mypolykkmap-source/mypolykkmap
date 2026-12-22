@@ -89,3 +89,7 @@ Data peta: penyumbang OpenStreetMap (ODbL). Lapisan Esri dan satelit: Esri. Open
 - **Kategori tersuai**: dalam Pengurusan lokasi, pilih `+ Tambah kategori baharu...` pada senarai Kategori, isi nama, huruf dan warna. `locations.json` kini mengandungi `categories` dan `locations`; fail lama (senarai lokasi sahaja) masih diterima.
 
 - **Putar peta**: dua jari (telefon), Shift + roda tetikus (komputer), atau butang putar. Butang kompas memulihkan arah utara. Pemalam leaflet-rotate berlesen GPL-3.0.
+
+- **Reka bentuk mesra klien**: carian "Nak ke mana?", butang bulat ikon pada peta, kad lokasi dengan Tunjuk Jalan dan Saya di Sini, Ujian dalam tab Menu, label Melayu yang mudah.
+
+- **English version**: the whole app interface, place data and QR poster text are in English. Saved places and types you created earlier keep the language they were typed in.

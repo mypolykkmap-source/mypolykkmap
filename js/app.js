@@ -24,7 +24,7 @@
     function fallback() {
       var ta = document.createElement('textarea');
       ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); toast(okMsg); } catch (e) { toast('Salin secara manual: tekan Ctrl+C'); }
+      try { document.execCommand('copy'); toast(okMsg); } catch (e) { toast('Copy manually: press Ctrl+C'); }
       document.body.removeChild(ta);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -56,7 +56,7 @@
     return (Math.atan2(y, x) / r + 360) % 360;
   }
   function compass(deg) {
-    var n = ['Utara', 'Timur Laut', 'Timur', 'Tenggara', 'Selatan', 'Barat Daya', 'Barat', 'Barat Laut'];
+    var n = ['North', 'North-east', 'East', 'South-east', 'South', 'South-west', 'West', 'North-west'];
     return n[Math.round(deg / 45) % 8];
   }
 
@@ -91,7 +91,7 @@
      (fail setempat), jadi ia hanya berfungsi apabila laman dibuka melalui http(s). */
   var OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
   var NAME_OSM = 'OpenStreetMap';
-  var NAME_ESRI = 'Peta jalan (Esri)';
+  var NAME_ESRI = 'Street map (Esri)';
   var baseLayers = {};
   baseLayers[NAME_OSM] = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19, attribution: OSM_ATTR
@@ -102,7 +102,7 @@
   baseLayers['OpenTopoMap'] = L.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png', {
     maxZoom: 17, attribution: OSM_ATTR + ', SRTM | &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'
   });
-  baseLayers['Satelit (untuk penentukuran)'] = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  baseLayers['Satellite (for positioning)'] = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     maxZoom: 19, attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics'
   });
   /* OSM rasmi memerlukan laman http(s). Dari fail setempat (file://) gunakan Esri. */
@@ -137,7 +137,7 @@
       var p = m.getLatLng();
       l.lat = +p.lat.toFixed(6); l.lng = +p.lng.toFixed(6); l.verified = true;
       overrides[l.id] = [l.lat, l.lng]; store.set('mpk_coords', overrides);
-      toast(l.name + ' dikemas kini');
+      toast(l.name + ' updated');
     });
     m.addTo(map);
     markers[l.id] = m;
@@ -159,26 +159,29 @@
 
   /* ---------- lokasi pengguna ---------- */
   function locate(cb) {
-    if (!navigator.geolocation) { toast('Pelayar ini tidak menyokong GPS'); return; }
-    toast('Mencari lokasi anda...');
+    if (!navigator.geolocation) { toast('This browser does not support GPS'); return; }
+    toast('Finding your location...');
     navigator.geolocation.getCurrentPosition(function (pos) {
       state.userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       if (userMarker) map.removeLayer(userMarker);
       userMarker = L.circleMarker([state.userPos.lat, state.userPos.lng], {
         radius: 8, color: '#fff', weight: 3, fillColor: '#1f5fae', fillOpacity: 1
-      }).addTo(map).bindTooltip('Lokasi anda');
+      }).addTo(map).bindTooltip('Your location');
       if (cb) cb(); else map.setView([state.userPos.lat, state.userPos.lng], 18);
     }, function () {
-      toast('Lokasi tidak dapat dikesan. Pilih titik mula daripada senarai.');
+      toast('Could not find your location. Pick a starting point from the list.');
     }, { enableHighAccuracy: true, timeout: 10000 });
   }
   $('#btnLocate').addEventListener('click', function () { locate(); });
 
   /* ---------- senarai, carian, kategori ---------- */
   function renderChips() {
-    var h = '<button class="chip" type="button" data-cat="semua" aria-pressed="' + (state.cat === 'semua') + '">Semua</button>';
-    Object.keys(CATS).forEach(function (k) {
-      h += '<button class="chip" type="button" data-cat="' + k + '" aria-pressed="' + (state.cat === k) + '">' + esc(CATS[k].label) + '</button>';
+    var h = '<button class="chip" type="button" data-cat="semua" aria-pressed="' + (state.cat === 'semua') + '">All</button>';
+    var short = { jabatan: 'Departments', dewan: 'Halls', kafeteria: 'Food', surau: 'Prayer', tandas: 'Toilets', parkir: 'Parking', pintu: 'Gate', pentadbiran: 'Offices', kuliah: 'Classes', perpustakaan: 'Library', luar: 'Outside' };
+    var first = ['jabatan', 'dewan', 'kafeteria', 'surau', 'tandas', 'parkir'];
+    var keys = first.filter(function (k) { return CATS[k]; }).concat(Object.keys(CATS).filter(function (k) { return first.indexOf(k) < 0; }));
+    keys.forEach(function (k) {
+      h += '<button class="chip" type="button" data-cat="' + k + '" aria-pressed="' + (state.cat === k) + '">' + esc(short[k] || CATS[k].label) + '</button>';
     });
     $('#chips').innerHTML = h;
   }
@@ -198,7 +201,7 @@
       return '<li><button type="button" data-id="' + l.id + '"' + (state.selected === l.id ? ' class="is-active"' : '') + '>' +
         '<span class="dot" style="background:' + c.color + '">' + c.short + '</span>' +
         '<span><span class="nm">' + esc(l.name) + '</span><br><span class="ct">' + esc(c.label) + '</span></span></button></li>';
-    }).join('') : '<li class="muted">Tiada lokasi sepadan. Cuba kata kunci lain.</li>';
+    }).join('') : '<li class="muted">No matching places. Try other keywords.</li>';
     locs.forEach(function (l) {
       var show = items.indexOf(l) !== -1;
       var m = markers[l.id];
@@ -228,16 +231,18 @@
     var c = CATS[l.cat];
     var h = '<h2>' + esc(l.name) + '</h2><div class="muted">' + esc(c.label) + '</div>' +
       '<div class="badges">' +
-      (l.oku ? '<span class="badge ok">Mesra OKU</span>' : '') +
-      (l.verified ? '<span class="badge ok">Koordinat disahkan</span>' : '<span class="badge warn">Koordinat belum disahkan</span>') +
+      (l.oku ? '<span class="badge ok">Accessible</span>' : '') +
+      (l.verified ? '<span class="badge ok">Position verified</span>' : '<span class="badge warn">Position not verified</span>') +
       '</div><p>' + esc(l.desc) + '</p>' +
-      '<div class="row"><button class="btn primary" type="button" id="cGo">Tunjuk arah</button>' +
-      (adminOn ? '<button class="btn" type="button" id="cQr">Kod QR</button>' : '') +
-      '<button class="btn" type="button" id="cShare">Salin pautan</button></div>';
+      '<div class="row"><button class="btn primary big" type="button" id="cGo">Show Directions</button>' +
+      '<button class="btn" type="button" id="cHere">I\'m Here</button></div>' +
+      '<div class="row small"><button class="btn" type="button" id="cShare">Copy link</button>' +
+      (adminOn ? '<button class="btn" type="button" id="cQr">QR code</button>' : '') + '</div>';
     var card = $('#card'); card.innerHTML = h; card.hidden = false;
     $('#cGo').addEventListener('click', function () { openRoute(); });
     if ($('#cQr')) $('#cQr').addEventListener('click', function () { $('#qrLoc').value = id; openAdmin('kodqr'); });
-    $('#cShare').addEventListener('click', function () { copyText(buildUrl(id, 'loc'), 'Pautan disalin'); });
+    $('#cHere').addEventListener('click', function () { setHere(id); toast('You are at: ' + l.name); renderFromSelect(); });
+    $('#cShare').addEventListener('click', function () { copyText(buildUrl(id, 'loc'), '\u2713 Link copied'); });
     renderFromSelect();
     $('#routeBox').hidden = true;
     clearRoute();
@@ -250,7 +255,7 @@
 
   /* ---------- panduan arah ---------- */
   function renderFromSelect() {
-    var h = '<option value="gps">Lokasi saya (GPS)</option>';
+    var h = '<option value="gps">My location (GPS)</option>';
     locs.forEach(function (l) {
       if (l.id !== state.selected) h += '<option value="' + l.id + '">' + esc(l.name) + '</option>';
     });
@@ -262,13 +267,13 @@
     $('#routeBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     if (state.here && state.here !== state.selected) findRoute();
   }
-  var TURN = { 'left': 'Belok kiri', 'right': 'Belok kanan', 'straight': 'Terus', 'slight left': 'Condong ke kiri',
-    'slight right': 'Condong ke kanan', 'sharp left': 'Belok kiri tajam', 'sharp right': 'Belok kanan tajam', 'uturn': 'Pusing balik' };
+  var TURN = { 'left': 'Turn left', 'right': 'Turn right', 'straight': 'Continue straight', 'slight left': 'Bear left',
+    'slight right': 'Bear right', 'sharp left': 'Turn sharp left', 'sharp right': 'Turn sharp right', 'uturn': 'Make a U-turn' };
   function stepText(s) {
     var m = s.maneuver || {}, name = s.name ? ' di ' + esc(s.name) : '';
-    if (m.type === 'arrive') return 'Anda sampai di destinasi';
-    if (m.type === 'depart') return 'Mula berjalan ke arah ' + compass(m.bearing_after || 0) + name;
-    return (TURN[m.modifier] || 'Teruskan') + name;
+    if (m.type === 'arrive') return 'You have arrived';
+    if (m.type === 'depart') return 'Head ' + compass(m.bearing_after || 0) + name;
+    return (TURN[m.modifier] || 'Continue') + name;
   }
   function findRoute() {
     var dest = byId[state.selected]; if (!dest) return;
@@ -279,29 +284,29 @@
     var from = v === 'gps' ? state.userPos : byId[v];
     if (!from) return;
     var out = $('#routeOut');
-    out.innerHTML = '<p class="muted">Mencari laluan...</p>';
+    out.innerHTML = '<p class="muted">Finding route...</p>';
     var url = 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/' +
       from.lng + ',' + from.lat + ';' + dest.lng + ',' + dest.lat + '?overview=full&geometries=geojson&steps=true';
     var ctl = new AbortController(); var to = setTimeout(function () { ctl.abort(); }, 9000);
     fetch(url, { signal: ctl.signal }).then(function (r) { return r.json(); }).then(function (j) {
       clearTimeout(to);
-      if (!j.routes || !j.routes.length) throw new Error('tiada laluan');
+      if (!j.routes || !j.routes.length) throw new Error('no route');
       var r = j.routes[0];
       drawRoute(r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }), false);
       var steps = [];
       (r.legs || []).forEach(function (lg) { (lg.steps || []).forEach(function (s) { steps.push(s); }); });
-      out.innerHTML = '<div class="route-sum">' + fmtDist(r.distance) + ' &middot; kira-kira ' + fmtTime(r.duration) + ' berjalan kaki</div>' +
+      out.innerHTML = '<div class="route-sum">' + fmtDist(r.distance) + ' &middot; about ' + fmtTime(r.duration) + ' walking</div>' +
         '<ol>' + steps.map(function (s) {
           return '<li>' + stepText(s) + (s.distance > 0 ? ' <span class="muted">(' + fmtDist(s.distance) + ')</span>' : '') + '</li>';
         }).join('') + '</ol>' +
-        '<p class="muted">Laluan berdasarkan data OpenStreetMap. Laluan kampus yang belum dipetakan mungkin tidak tepat.</p>';
+        '<p class="muted">Route based on OpenStreetMap data. Campus paths not yet mapped may be inaccurate.</p>';
     }).catch(function () {
       clearTimeout(to);
       var d = haversine(from, dest), b = bearing(from, dest);
       drawRoute([[from.lat, from.lng], [dest.lat, dest.lng]], true);
-      out.innerHTML = '<div class="route-sum">' + fmtDist(d) + ' garis lurus &middot; ' + compass(b) + '</div>' +
-        '<p class="warn">Perkhidmatan laluan tidak tersedia. Garis putus-putus menunjukkan arah dan jarak sahaja, bukan laluan berjalan kaki. Anggaran: ' +
-        fmtTime(d / 1.3) + ' berjalan kaki (garis lurus).</p>';
+      out.innerHTML = '<div class="route-sum">' + fmtDist(d) + ' straight line &middot; ' + compass(b) + '</div>' +
+        '<p class="warn">Routing service unavailable. The dashed line shows direction and distance only, not a walking route. Estimate: ' +
+        fmtTime(d / 1.3) + ' walking (straight line).</p>';
     });
   }
   function drawRoute(pts, dashed) {
@@ -319,14 +324,20 @@
   }
   function buildUrl(id, mode) { return baseUrl() + '#' + (mode === 'at' ? 'at=' : 'loc=') + id; }
 
+  function setHere(id) {
+    state.here = id;
+    var b = $('#hereBadge');
+    b.innerHTML = '<span>\ud83d\udccd You are at: ' + esc(byId[id].name) + '</span><button type="button" id="hereX" aria-label="Kosongkan">&times;</button>';
+    b.hidden = false; refreshIcons();
+    $('#hereX').addEventListener('click', function () { state.here = null; b.hidden = true; refreshIcons(); });
+  }
   function applyHash() {
     var h = (location.hash || '').replace('#', '');
     if (!h) return;
     var p = {}; h.split('&').forEach(function (kv) { var a = kv.split('='); p[a[0]] = a[1]; });
     if (p.at && byId[p.at]) {
-      state.here = p.at;
-      var b = $('#hereBadge'); b.textContent = 'Anda di sini: ' + byId[p.at].name; b.hidden = false;
-      toast('Anda di sini: ' + byId[p.at].name);
+      setHere(p.at);
+      toast('You are at: ' + byId[p.at].name);
       if (!p.loc) { map.setView([byId[p.at].lat, byId[p.at].lng], 18); }
     }
     if (p.loc && byId[p.loc]) {
@@ -374,11 +385,11 @@
     if (withLabel) {
       g.textAlign = 'center'; g.fillStyle = '#12263f';
       g.font = '700 30px "Space Grotesk", Arial, sans-serif';
-      g.fillText(mode === 'at' ? 'ANDA DI SINI' : 'TUJU KE SINI', size / 2, size + 6);
+      g.fillText(mode === 'at' ? 'YOU ARE HERE' : 'GO TO HERE', size / 2, size + 6);
       g.font = '600 26px Arial, sans-serif';
       wrapText(g, l.name, size / 2, size + 44, size - 40, 30);
       g.font = '400 20px Arial, sans-serif'; g.fillStyle = '#c8102e';
-      g.fillText('Imbas dengan kamera telefon \u00b7 MyPolyKKMap', size / 2, c.height - 14);
+      g.fillText('Scan with your phone camera \u00b7 MyPolyKKMap', size / 2, c.height - 14);
     }
     return c;
   }
@@ -406,7 +417,7 @@
   $('#qrLoc').addEventListener('change', renderQr);
   $('#qrBase').addEventListener('input', renderQr);
   $$('input[name="qrMode"]').forEach(function (r) { r.addEventListener('change', renderQr); });
-  $('#btnQrCopy').addEventListener('click', function () { copyText($('#qrUrl').textContent, 'Pautan disalin'); });
+  $('#btnQrCopy').addEventListener('click', function () { copyText($('#qrUrl').textContent, '\u2713 Link copied'); });
   $('#btnQrPng').addEventListener('click', function () {
     var l = byId[$('#qrLoc').value];
     makeQrCanvas(l, qrMode(), true).toBlob(function (b) {
@@ -430,11 +441,11 @@
   /* ---------- ujian kebolehgunaan ---------- */
   var TASKS = window.MPK_TASKS;
   var LIKERT = [
-    'MyPolyKKMap mudah digunakan.',
-    'Maklumat lokasi adalah tepat dan mudah difahami.',
-    'Saya dapat mencari lokasi dengan lebih cepat.',
-    'Panduan arah jelas dan mudah diikuti.',
-    'Saya akan menggunakan MyPolyKKMap lagi.'
+    'MyPolyKKMap is easy to use.',
+    'Place information is accurate and easy to understand.',
+    'I can find places faster.',
+    'The directions are clear and easy to follow.',
+    'I will use MyPolyKKMap again.'
   ];
   var tests = store.get('mpk_tests', []);
   var surveys = store.get('mpk_surveys', []);
@@ -451,7 +462,7 @@
   function setMsg(t, cls) { var m = $('#tMsg'); m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : ''); }
   $('#tStart').addEventListener('click', function () {
     if (timer.running) return;
-    if (!$('#tName').value.trim()) { setMsg('Masukkan nama atau kod peserta dahulu.', 'bad'); $('#tName').focus(); return; }
+    if (!$('#tName').value.trim()) { setMsg('Enter the participant\'s name or code first.', 'bad'); $('#tName').focus(); return; }
     setMsg('');
     timer.running = true; timer.t0 = performance.now();
     $('#tStopBox').hidden = false; $('#tStart').disabled = true;
@@ -471,22 +482,22 @@
     });
     store.set('mpk_tests', tests);
     $('#tStopBox').hidden = true; $('#tStart').disabled = false;
-    setMsg(ok ? 'Disimpan: lokasi betul, ' + secs.toFixed(1) + ' saat.' : 'Disimpan: lokasi salah (' + secs.toFixed(1) + ' saat).', ok ? 'ok' : 'bad');
+    setMsg(ok ? 'Saved: correct place, ' + secs.toFixed(1) + ' seconds.' : 'Saved: wrong place (' + secs.toFixed(1) + ' seconds).', ok ? 'ok' : 'bad');
     renderTests();
   });
   $('#btnSurvey').addEventListener('click', function () {
     var name = $('#tName').value.trim();
-    if (!name) { setMsg('Masukkan nama atau kod peserta dahulu.', 'bad'); return; }
+    if (!name) { setMsg('Enter the participant\'s name or code first.', 'bad'); return; }
     var ans = [];
     for (var i = 0; i < LIKERT.length; i++) {
       var c = $('input[name="lk' + i + '"]:checked');
-      if (!c) { setMsg('Jawab semua lima soalan maklum balas.', 'bad'); return; }
+      if (!c) { setMsg('Answer all five feedback questions.', 'bad'); return; }
       ans.push(+c.value);
     }
     surveys.push({ ts: new Date().toISOString(), participant: name, group: $('#tGroup').value, answers: ans });
     store.set('mpk_surveys', surveys);
     $$('#likert input').forEach(function (r) { r.checked = false; });
-    setMsg('Maklum balas disimpan.', 'ok'); renderTests();
+    setMsg('Feedback saved.', 'ok'); renderTests();
   });
   function mean(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
   function renderTests() {
@@ -496,23 +507,23 @@
     function line(c) {
       var a = by[c], m = mean(a.map(function (t) { return t.secs; }));
       var okr = a.length ? Math.round(100 * a.filter(function (t) { return t.correct; }).length / a.length) : null;
-      return [m === null ? '-' : m.toFixed(1) + ' s', okr === null ? '-' : okr + '% betul', a.length + ' percubaan'];
+      return [m === null ? '-' : m.toFixed(1) + ' s', okr === null ? '-' : okr + '% correct', a.length + ' percubaan'];
     }
     var d = line('dengan'), t = line('tanpa');
     var avgs = LIKERT.map(function (_, i) { return mean(surveys.map(function (s) { return s.answers[i]; })); });
     var all = mean(avgs.filter(function (x) { return x !== null; }));
     $('#summary').innerHTML =
-      stat('Purata masa (dengan sistem)', d[0], d[1] + ' \u00b7 ' + d[2]) +
-      stat('Purata masa (tanpa sistem)', t[0], t[1] + ' \u00b7 ' + t[2]) +
-      stat('Skor maklum balas (1-5)', all === null ? '-' : all.toFixed(2), surveys.length + ' responden');
-    var labels = { dengan: 'Dengan', tanpa: 'Tanpa' };
+      stat('Average time (with the system)', d[0], d[1] + ' \u00b7 ' + d[2]) +
+      stat('Average time (without the system)', t[0], t[1] + ' \u00b7 ' + t[2]) +
+      stat('Feedback score (1-5)', all === null ? '-' : all.toFixed(2), surveys.length + ' respondents');
+    var labels = { dengan: 'With', tanpa: 'Without' };
     var tl = {}; TASKS.forEach(function (k) { tl[k.id] = k.label.replace('Cari ', ''); });
     $('#records').innerHTML = tests.length ?
-      '<thead><tr><th>Peserta</th><th>Kumpulan</th><th>Keadaan</th><th>Tugasan</th><th>Saat</th><th>Betul</th></tr></thead><tbody>' +
+      '<thead><tr><th>Participant</th><th>Group</th><th>Condition</th><th>Task</th><th>Seconds</th><th>Correct</th></tr></thead><tbody>' +
       tests.slice(-30).reverse().map(function (r) {
         return '<tr><td>' + esc(r.participant) + '</td><td>' + esc(r.group) + '</td><td>' + labels[r.cond] + '</td><td>' +
-          esc(tl[r.task] || r.task) + '</td><td class="num">' + r.secs.toFixed(1) + '</td><td>' + (r.correct ? 'Ya' : 'Tidak') + '</td></tr>';
-      }).join('') + '</tbody>' : '<tbody><tr><td class="muted">Belum ada rekod ujian.</td></tr></tbody>';
+          esc(tl[r.task] || r.task) + '</td><td class="num">' + r.secs.toFixed(1) + '</td><td>' + (r.correct ? 'Yes' : 'No') + '</td></tr>';
+      }).join('') + '</tbody>' : '<tbody><tr><td class="muted">No test records yet.</td></tr></tbody>';
   }
   function csv(rows) {
     return '\ufeff' + rows.map(function (r) {
@@ -520,35 +531,35 @@
     }).join('\r\n');
   }
   $('#btnCsvTests').addEventListener('click', function () {
-    var rows = [['masa', 'peserta', 'kumpulan', 'keadaan', 'tugasan', 'saat', 'betul']];
+    var rows = [['time', 'participant', 'group', 'condition', 'task', 'seconds', 'correct']];
     tests.forEach(function (t) { rows.push([t.ts, t.participant, t.group, t.cond, t.task, t.secs, t.correct ? 1 : 0]); });
     download('ujian-mypolykkmap.csv', new Blob([csv(rows)], { type: 'text/csv;charset=utf-8' }));
   });
   $('#btnCsvSurvey').addEventListener('click', function () {
-    var rows = [['masa', 'peserta', 'kumpulan'].concat(LIKERT.map(function (_, i) { return 'S' + (i + 1); }))];
+    var rows = [['time', 'participant', 'group'].concat(LIKERT.map(function (_, i) { return 'S' + (i + 1); }))];
     surveys.forEach(function (s) { rows.push([s.ts, s.participant, s.group].concat(s.answers)); });
     download('maklumbalas-mypolykkmap.csv', new Blob([csv(rows)], { type: 'text/csv;charset=utf-8' }));
   });
   var wipeArmed = false;
   $('#btnWipe').addEventListener('click', function () {
     var b = $('#btnWipe');
-    if (!wipeArmed) { wipeArmed = true; b.textContent = 'Tekan sekali lagi untuk padam'; setTimeout(function () { wipeArmed = false; b.textContent = 'Padam semua data'; }, 4000); return; }
+    if (!wipeArmed) { wipeArmed = true; b.textContent = 'Press again to delete'; setTimeout(function () { wipeArmed = false; b.textContent = 'Delete all data'; }, 4000); return; }
     tests = []; surveys = []; store.set('mpk_tests', tests); store.set('mpk_surveys', surveys);
-    wipeArmed = false; b.textContent = 'Padam semua data'; renderTests();
+    wipeArmed = false; b.textContent = 'Delete all data'; renderTests();
   });
 
   /* ---------- alat penyelaras ---------- */
   $('#editMode').addEventListener('change', function (e) {
     state.edit = e.target.checked;
     locs.forEach(function (l) { var d = markers[l.id].dragging; if (state.edit) d.enable(); else d.disable(); });
-    toast(state.edit ? 'Seret penanda ke kedudukan sebenar' : 'Mod penyelaras dimatikan');
+    toast(state.edit ? 'Drag pins to their real positions' : 'Positioning mode is off');
   });
   $('#btnExportCoords').addEventListener('click', function () {
     $('#coordsOut').value = JSON.stringify(locs.map(function (l) { return { id: l.id, lat: l.lat, lng: l.lng, verified: l.verified }; }), null, 2);
   });
   $('#btnCopyCoords').addEventListener('click', function () {
     if (!$('#coordsOut').value) $('#btnExportCoords').click();
-    copyText($('#coordsOut').value, 'Disalin');
+    copyText($('#coordsOut').value, 'Copied');
   });
   $('#btnResetCoords').addEventListener('click', function () {
     store.set('mpk_coords', {}); store.set('mpk_shift', null); store.set('mpk_locs', null); location.reload();
@@ -557,7 +568,7 @@
   /* Alihkan seluruh kampus ke lokasi sebenar (langkah pertama penentukuran). */
   function moveCampusTo(lat, lng) {
     if (!(lat > 3 && lat < 8 && lng > 114 && lng < 120)) {
-      toast('Koordinat di luar Sabah. Semak semula (contoh: 6.0123, 116.1234).'); return;
+      toast('Coordinates are outside Sabah. Please check (example: 6.0123, 116.1234).'); return;
     }
     var c = baseCentroid();
     store.set('mpk_shift', [lat - c[0], lng - c[1]]);
@@ -566,7 +577,7 @@
   }
   $('#btnShiftTo').addEventListener('click', function () {
     var m = $('#shiftTo').value.match(/(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)/);
-    if (!m) { toast('Tampal koordinat dalam bentuk: 6.0123, 116.1234'); return; }
+    if (!m) { toast('Paste coordinates like: 6.0123, 116.1234'); return; }
     moveCampusTo(parseFloat(m[1]), parseFloat(m[2]));
   });
   $('#btnShiftCenter').addEventListener('click', function () {
@@ -579,7 +590,7 @@
 
 
   $('#btnUjian').addEventListener('click', function () { showTab('ujian'); });
-  $('#ujBack').addEventListener('click', function () { showTab('peta'); });
+  $('#ujBack').addEventListener('click', function () { showTab('tentang'); });
 
   /* ---------- sub-tab (Tentang, Ujian) ---------- */
   $$('.subtabs').forEach(function (bar) {
@@ -598,7 +609,7 @@
     });
   });
 
-  /* ---------- alat admin: Tempat, Kod QR, Terbitkan ---------- */
+  /* ---------- alat admin: Tempat, QR code, Terbitkan ---------- */
   var PIN = String(window.MPK_ADMIN_PIN || '1234');
   var adm = locs.map(function (l) { var c = {}; for (var k in l) c[k] = l[k]; return c; });
   var admCurId = null, admNewId = null, draft = null;
@@ -607,24 +618,24 @@
   function paintDirty() {
     var d = !!store.get('mpk_dirty', false);
     $('#navAdmin').classList.toggle('has-dot', d); $('#pubDot').hidden = !d;
-    $('#pubState').textContent = d ? 'Ada perubahan belum diterbitkan.' : 'Semua sudah dikemas kini.';
-    $('#pubState').className = 'msg ' + (d ? 'bad' : 'ok');
+    $('#pubState').textContent = d ? 'Changes are saved on this device. Others can\'t see them yet.' : '\u2713 Everything is up to date.';
+    $('#pubState').className = d ? 'warn' : 'msg ok';
   }
   function catOpts(sel) {
-    $('#admCat').innerHTML = Object.keys(CATS).map(function (k) { return '<option value="' + k + '">' + esc(CATS[k].label) + '</option>'; }).join('') + '<option value="__new">+ Jenis baharu...</option>';
+    $('#admCat').innerHTML = Object.keys(CATS).map(function (k) { return '<option value="' + k + '">' + esc(CATS[k].label) + '</option>'; }).join('') + '<option value="__new">+ New type...</option>';
     if (sel) $('#admCat').value = sel;
   }
   $('#admCat').addEventListener('change', function () { var n = $('#admCat').value === '__new'; $('#admCatNew').hidden = !n; if (n) $('#acName').focus(); });
   $('#acAdd').addEventListener('click', function () {
     var name = $('#acName').value.trim();
-    if (!name) { toast('Isi nama jenis.'); return; }
+    if (!name) { toast('Enter a type name.'); return; }
     var key = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('jenis-' + Date.now().toString(36));
     while (CATS[key]) key += '-2';
     var lt = $('#acLetter').value.trim();
     CATS[key] = { label: name, short: (lt || name).substr(0, lt.length > 1 ? 2 : 1).toUpperCase(), color: $('#acColor').value || '#444444' };
     customCats[key] = CATS[key]; store.set('mpk_cats', customCats); store.set('mpk_dirty', true); paintDirty();
     catOpts(key); $('#admCatNew').hidden = true; $('#acName').value = ''; $('#acLetter').value = '';
-    toast('Jenis ditambah.');
+    toast('\u2713 Type added');
   });
 
   function renderAdmList() {
@@ -633,7 +644,7 @@
     $('#admList').innerHTML = rows.map(function (l) {
       var c = CATS[l.cat] || { label: '', color: '#666' };
       return '<li><button type="button" data-id="' + esc(l.id) + '"><span class="dot" style="background:' + c.color + '"></span><span><span class="nm">' + esc(l.name) + '</span><br><span class="ct">' + esc(c.label) + '</span></span></button></li>';
-    }).join('') || '<li class="muted" style="padding:8px">Tiada tempat.</li>';
+    }).join('') || '<li class="muted" style="padding:8px">No places.</li>';
   }
   $('#admQ').addEventListener('input', renderAdmList);
   $('#admList').addEventListener('click', function (e) { var b = e.target.closest('button[data-id]'); if (b) openEdit(b.getAttribute('data-id')); });
@@ -683,11 +694,11 @@
   $('#admSave').addEventListener('click', function () {
     var l = byAdm(admCurId); if (!l) return;
     var name = $('#admName').value.trim(), lat = parseFloat($('#admLat').value), lng = parseFloat($('#admLng').value);
-    if (!name) { toast('Isi nama tempat.'); return; }
-    if (!(lat > 3 && lat < 8 && lng > 114 && lng < 120)) { toast('Kedudukan di luar Sabah.'); return; }
+    if (!name) { toast('Enter a place name.'); return; }
+    if (!(lat > 3 && lat < 8 && lng > 114 && lng < 120)) { toast('Position is outside Sabah.'); return; }
     l.name = name; l.cat = $('#admCat').value === '__new' ? l.cat : $('#admCat').value; l.lat = lat; l.lng = lng;
     l.desc = $('#admDesc').value.trim(); l.oku = $('#admOku').checked; l.verified = true; admNewId = null;
-    persist(); toast('Disimpan.'); admBack(); setTimeout(function () { location.reload(); }, 500);
+    persist(); toast('\u2713 Place saved'); admBack(); setTimeout(function () { location.reload(); }, 500);
   });
   $('#admDel').addEventListener('click', function () { $('#admDelAsk').hidden = false; });
   $('#admDelNo').addEventListener('click', function () { $('#admDelAsk').hidden = true; });
@@ -700,19 +711,19 @@
   /* Terbitkan */
   function pubJson() { return JSON.stringify({ categories: CATS, locations: adm.filter(function (l) { return l.id !== admNewId; }) }, null, 2); }
   $('#pubDl').addEventListener('click', function () { download('locations.json', new Blob([pubJson()], { type: 'application/json' })); });
-  $('#pubCopy').addEventListener('click', function () { copyText(pubJson(), 'Data disalin'); });
-  $('#pubDone').addEventListener('click', function () { store.set('mpk_dirty', false); paintDirty(); toast('Selesai.'); });
+  $('#pubCopy').addEventListener('click', function () { copyText(pubJson(), '\u2713 Data copied'); });
+  $('#pubDone').addEventListener('click', function () { store.set('mpk_dirty', false); paintDirty(); toast('\u2713 Marked as done'); });
   var admResetArmed = false;
   $('#admReset').addEventListener('click', function () {
     var b = $('#admReset');
-    if (!admResetArmed) { admResetArmed = true; b.textContent = 'Tekan sekali lagi'; setTimeout(function () { admResetArmed = false; b.textContent = 'Pulihkan data asal'; }, 4000); return; }
+    if (!admResetArmed) { admResetArmed = true; b.textContent = 'Press again'; setTimeout(function () { admResetArmed = false; b.textContent = 'Restore original data'; }, 4000); return; }
     store.set('mpk_locs', null); store.set('mpk_cats', null); store.set('mpk_dirty', false); admBack(); location.reload();
   });
 
-  /* Kod QR: penerangan ringkas ikut jenis */
+  /* QR code: penerangan ringkas ikut jenis */
   $$('input[name="qrMode"]').forEach(function (r) {
     r.addEventListener('change', function () {
-      $('#qrHint').textContent = qrMode() === 'at' ? 'Lekatkan di tempat ini. Peta dibuka dengan titik mula sudah ditetapkan.' : 'Untuk brosur atau kongsi. Peta dibuka pada tempat ini.';
+      $('#qrHint').textContent = qrMode() === 'at' ? 'Print and stick this on the wall here. Anyone who scans it knows they are here.' : 'For brochures or sharing. The map opens at this place.';
     });
   });
 
@@ -728,7 +739,7 @@
         if (admCurId === l.id) { $('#admLat').value = o.lat; $('#admLng').value = o.lng; }
       });
     });
-    toast('Mod admin: seret penanda untuk alih.');
+    toast('Admin mode: drag pins to move them.');
   }
 
   /* Sesi admin kekal (walaupun halaman dimuat semula) sehingga admin menekan Kunci atau menutup tab. */
@@ -747,7 +758,7 @@
   }
   $('#admOpen').addEventListener('click', function () {
     if ($('#admPin').value === PIN) admUnlock();
-    else { $('#admMsg').textContent = 'PIN salah.'; $('#admMsg').className = 'msg bad'; }
+    else { $('#admMsg').textContent = 'Wrong PIN.'; $('#admMsg').className = 'msg bad'; }
   });
 
   /* tetingkap admin boleh diseret naik atau turun supaya peta sentiasa boleh dilihat */
@@ -783,8 +794,8 @@
   function closeScan() { stopScan(); scanWin.hidden = true; }
   function scanFound(text) {
     var m = String(text).match(/#((?:at|loc)=[A-Za-z0-9_&=-]+)/);
-    if (!m) { scanSay('Bukan kod MyPolyKKMap.'); return false; }
-    stopScan(); scanSay('Berjaya! Membuka peta...', true);
+    if (!m) { scanSay('Not a MyPolyKKMap code.'); return false; }
+    stopScan(); scanSay('Success! Opening the map...', true);
     setTimeout(function () {
       closeScan();
       if (document.body.getAttribute('data-tab') === 'imbas') showTab('peta');
@@ -803,12 +814,12 @@
     scanTimer = setTimeout(scanTick, 150);
   }
   function startScan() {
-    scanWin.hidden = false; scanSay('Halakan kamera ke kod QR.');
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.jsQR) { scanSay('Kamera tidak tersedia. Guna kamera telefon biasa.'); return; }
+    scanWin.hidden = false; scanSay('Point the camera at the QR code.');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.jsQR) { scanSay('Camera not available. Use your phone\'s normal camera.'); return; }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (s) {
       if (document.body.getAttribute('data-tab') !== 'imbas') { s.getTracks().forEach(function (t) { t.stop(); }); return; }
       scanStream = s; scanVid.srcObject = s; scanVid.play(); scanTick();
-    }).catch(function () { scanSay('Kamera disekat. Benarkan kamera, atau guna kamera telefon biasa.'); });
+    }).catch(function () { scanSay('Camera blocked. Allow the camera, or use your phone\'s normal camera.'); });
   }
 
   /* ---------- putar peta 360 darjah: dua jari, Shift + roda tetikus, atau butang ---------- */
@@ -818,7 +829,7 @@
   $('#btnNorth').addEventListener('click', function () { map.resetNorth(); });
   map.on('rotate', function () { $('#btnNorth svg').style.transform = 'rotate(' + (-map.getBearing()) + 'deg)'; });
   if ('ontouchstart' in window && !store.get('mpk_hint_rot', false)) {
-    store.set('mpk_hint_rot', true); setTimeout(function () { toast('Putar peta dengan dua jari.'); }, 1500);
+    store.set('mpk_hint_rot', true); setTimeout(function () { toast('Rotate the map with two fingers.'); }, 1500);
   }
 
   /* ---------- kad pasang (PWA) ---------- */
@@ -830,13 +841,19 @@
     $('#installCard').hidden = false;
   }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; showInstall(); });
-  if (iOS && /^https?:/.test(location.protocol)) { showInstall('Tekan ikon Kongsi, kemudian Tambah ke Skrin Utama.'); $('#btnInstall').hidden = true; }
+  if (iOS && /^https?:/.test(location.protocol)) { showInstall('Tap Share, then Add to Home Screen.'); $('#btnInstall').hidden = true; }
   $('#btnInstall').addEventListener('click', function () {
-    if (!deferred) { toast('Buka menu pelayar, kemudian pilih Pasang aplikasi.'); return; }
+    if (!deferred) { toast('Open the browser menu, then choose Install app.'); return; }
     deferred.prompt(); deferred.userChoice.then(function () { deferred = null; $('#installCard').hidden = true; });
   });
+  $('#btnInstall2').addEventListener('click', function () {
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; $('#installCard').hidden = true; }); }
+    else if (standalone) toast('The app is already installed.');
+    else if (iOS) toast('Tap Share, then Add to Home Screen.');
+    else toast('Open the browser menu, then choose Install app.');
+  });
   $('#btnInstallLater').addEventListener('click', function () { store.set('mpk_noinstall', true); $('#installCard').hidden = true; });
-  window.addEventListener('offline', function () { toast('Anda luar talian. Peta dan laluan memerlukan internet.'); });
+  window.addEventListener('offline', function () { toast('You are offline. The map and routes need internet.'); });
 
   if (ss('mpk_admin') === '1') {
     admUnlock();

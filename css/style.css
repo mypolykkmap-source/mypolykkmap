@@ -318,3 +318,21 @@ body[data-tab="imbas"] .panel, body[data-tab="imbas"] .top { display: none; }
 .map-tools .rot { display: flex; gap: 6px; }
 .map-tools .rot button { flex: 1; padding: 8px 0; min-width: 40px; font-size: 1rem; line-height: 1; display: grid; place-items: center; }
 .map-tools .rot svg { width: 18px; height: 18px; color: var(--ink); transition: transform .1s; }
+
+/* reka bentuk mesra klien */
+.map-tools .ico { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; align-self: flex-end; }
+.map-tools .ico svg { width: 22px; height: 22px; }
+.btn.big { flex: 1 1 100%; padding: 13px 16px; font-size: 1.05rem; }
+.card .row { margin: .6rem 0 0; }
+.card .row.small .btn { padding: 6px 10px; font-size: .78rem; font-weight: 500; color: var(--muted); }
+.banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; }
+.banner::before { content: none; }
+.banner button { background: none; border: 0; color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0 4px; }
+.menu-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; margin-bottom: 14px; padding: 12px 14px; }
+.seg small { display: block; font-weight: 500; font-size: .7rem; opacity: .85; }
+
+.howto { list-style: none; margin: .4rem 0 14px; padding: 0; display: grid; gap: 10px; }
+.howto li { display: flex; gap: 12px; align-items: center; }
+.howto svg { flex: none; width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: var(--soft); color: var(--accent); }
+.howto strong { display: block; }
+.menu-btn.primary span { color: #fff; opacity: .9; font-size: .8rem; }
