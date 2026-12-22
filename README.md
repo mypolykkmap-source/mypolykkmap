@@ -93,3 +93,5 @@ Data peta: penyumbang OpenStreetMap (ODbL). Lapisan Esri dan satelit: Esri. Open
 - **Reka bentuk mesra klien**: carian "Nak ke mana?", butang bulat ikon pada peta, kad lokasi dengan Tunjuk Jalan dan Saya di Sini, Ujian dalam tab Menu, label Melayu yang mudah.
 
 - **English version**: the whole app interface, place data and QR poster text are in English. Saved places and types you created earlier keep the language they were typed in.
+
+- **360° view**: the place card opens Google Street View at the place's position in a new tab (no key needed). It shows imagery only where Google has coverage.

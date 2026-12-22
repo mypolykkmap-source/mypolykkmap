@@ -236,11 +236,14 @@
       '</div><p>' + esc(l.desc) + '</p>' +
       '<div class="row"><button class="btn primary big" type="button" id="cGo">Show Directions</button>' +
       '<button class="btn" type="button" id="cHere">I\'m Here</button></div>' +
-      '<div class="row small"><button class="btn" type="button" id="cShare">Copy link</button>' +
+      '<div class="row small"><button class="btn" type="button" id="cStreet">360° view</button><button class="btn" type="button" id="cShare">Copy link</button>' +
       (adminOn ? '<button class="btn" type="button" id="cQr">QR code</button>' : '') + '</div>';
     var card = $('#card'); card.innerHTML = h; card.hidden = false;
     $('#cGo').addEventListener('click', function () { openRoute(); });
     if ($('#cQr')) $('#cQr').addEventListener('click', function () { $('#qrLoc').value = id; openAdmin('kodqr'); });
+    $('#cStreet').addEventListener('click', function () {
+      window.open('https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + l.lat + ',' + l.lng, '_blank', 'noopener');
+    });
     $('#cHere').addEventListener('click', function () { setHere(id); toast('You are at: ' + l.name); renderFromSelect(); });
     $('#cShare').addEventListener('click', function () { copyText(buildUrl(id, 'loc'), '\u2713 Link copied'); });
     renderFromSelect();
