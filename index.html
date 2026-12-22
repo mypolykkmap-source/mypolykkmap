@@ -168,7 +168,7 @@
 
     <!-- TENTANG -->
     <div class="pane" id="pane-tentang" hidden>
-      <div class="subtabs" data-for="tentang"><button class="sub is-active" data-sub="ringkasan" type="button">Overview</button><button class="sub" data-sub="alat" type="button">Staff</button></div>
+      <div class="subtabs" data-for="tentang"><button class="sub is-active" data-sub="ringkasan" type="button">Overview</button><button class="sub" data-sub="about" type="button">About</button><button class="sub" data-sub="alat" type="button">Staff</button></div>
       <div class="sub-pane is-active" data-group="tentang" data-sub="ringkasan">
 <h2>How to use</h2>
 <ol class="howto">
@@ -184,47 +184,42 @@
 <h3>iPhone (Safari)</h3>
         <ol class="plain"><li>Open the web address in Safari.</li><li>Tap <strong>Share</strong> &gt; <strong>Add to Home Screen</strong>.</li></ol>
 </details>
-      <h2>What makes MyPolyKKMap different</h2>
-      <p>Google Maps shows roads. MyPolyKKMap shows <strong>departments, halls and facilities inside the campus</strong> using the names polytechnic people actually use.</p>
-      <div class="table-wrap">
-        <table class="compare">
-          <thead><tr><th></th><th>General maps</th><th>MyPolyKKMap</th></tr></thead>
-          <tbody>
-            <tr><th>Place names</th><td>Business or street names</td><td>Departments, halls, labs, prayer rooms</td></tr>
-            <tr><th>Starting point</th><td>Users must type it in</td><td>Scan a QR code, the start is already known</td></tr>
-            <tr><th>Facility information</th><td>Limited</td><td>Toilets, accessible routes, parking</td></tr>
-            <tr><th>Updated by</th><td>Outside parties</td><td>The campus team through one data file</td></tr>
-          </tbody>
-        </table>
       </div>
-
-      <h3>Contribution to the theme</h3>
-      <ul class="plain">
-        <li><strong>Digital transformation:</strong> a digital map replaces reliance on printed maps and asking others.</li>
-        <li><strong>Operational efficiency:</strong> time to find places is measured in the test module.</li>
-        <li><strong>Environmental sustainability:</strong> campus maps and location guides no longer need repeated printing.</li>
-        <li><strong>Smart campus:</strong> access through QR codes at strategic places.</li>
-      </ul>
-
-      <h3>Features provided</h3>
+      <div class="sub-pane" data-group="tentang" data-sub="about" hidden>
+    <h2>What makes MyPolyKKMap different</h2>
+    <p class="lead">Google Maps shows roads. MyPolyKKMap shows <strong>departments, halls and facilities inside the campus</strong>, using the names polytechnic people actually use.</p>
+    <div class="vs">
+      <div class="vs-item"><h3>Place names</h3><p class="them"><span>Other maps</span>Business or street names</p><p class="us"><span>MyPolyKKMap</span>Departments, halls, labs, prayer rooms</p></div>
+      <div class="vs-item"><h3>Starting point</h3><p class="them"><span>Other maps</span>Users must type it in</p><p class="us"><span>MyPolyKKMap</span>Scan a QR code, the start is already known</p></div>
+      <div class="vs-item"><h3>Facility information</h3><p class="them"><span>Other maps</span>Limited</p><p class="us"><span>MyPolyKKMap</span>Toilets, accessible routes, parking</p></div>
+      <div class="vs-item"><h3>Updated by</h3><p class="them"><span>Other maps</span>Outside parties</p><p class="us"><span>MyPolyKKMap</span>The campus team through one data file</p></div>
+    </div>
+    <h3>What it gives the campus</h3>
+    <ul class="howto">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><span><strong>Digital transformation</strong>A digital map replaces printed maps and asking others.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><strong>Operational efficiency</strong>Time to find places is measured in the test module.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-4 6-6 9-8"/></svg><span><strong>Environmental sustainability</strong>Campus maps no longer need repeated printing.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3m4 0v4h-4m-3 0v-1"/></svg><span><strong>Smart campus</strong>Access through QR codes at strategic places.</span></li>
+    </ul>
+    <details class="acc"><summary>Features</summary>
       <ul class="plain">
         <li><strong>Location display:</strong> a pin for every building and facility.</li>
         <li><strong>Location search:</strong> search by name and filter by category.</li>
         <li><strong>Directions:</strong> walking route with distance, estimated time and steps. If the routing service is unavailable, a compass direction and straight-line distance are shown.</li>
         <li><strong>Interactive navigation:</strong> not provided. Users follow the route shown on the map.</li>
       </ul>
-
-      <h3>System limits</h3>
+    </details>
+    <details class="acc"><summary>Limits</summary>
       <ul class="plain">
         <li>Walking routes depend on OpenStreetMap data. Campus paths not yet mapped may be inaccurate.</li>
         <li>GPS accuracy between buildings can vary. The “You are here” QR code gives an exact starting point.</li>
         <li>Needs an internet connection.</li>
       </ul>
-
-      <p class="muted">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Alternative layers: Esri, OpenTopoMap. Routing: <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">routing.openstreetmap.de</a>. Libraries: Leaflet, qrcode-generator.</p>
-      <p class="muted">DTA40274 Hospitality Project · Group JPH22 · Politeknik Kota Kinabalu.</p>
-</div>
-      <div class="sub-pane" data-group="tentang" data-sub="alat" hidden>
+    </details>
+    <p class="muted">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Alternative layers: Esri, OpenTopoMap. Routing: <a href="https://routing.openstreetmap.de/" target="_blank" rel="noopener">routing.openstreetmap.de</a>. Libraries: Leaflet, qrcode-generator.</p>
+    <p class="muted">DTA40274 Hospitality Project · Group JPH22 · Politeknik Kota Kinabalu.</p>
+  </div>
+  <div class="sub-pane" data-group="tentang" data-sub="alat" hidden>
         <h2>Staff login</h2>
         <h3>Place management</h3>
         <div id="admLock">

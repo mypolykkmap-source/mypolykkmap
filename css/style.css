@@ -336,3 +336,15 @@ body[data-tab="imbas"] .panel, body[data-tab="imbas"] .top { display: none; }
 .howto svg { flex: none; width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: var(--soft); color: var(--accent); }
 .howto strong { display: block; }
 .menu-btn.primary span { color: #fff; opacity: .9; font-size: .8rem; }
+
+/* tab About: kad ringkas */
+.lead { font-size: 1.02rem; margin: .2rem 0 14px; }
+.vs { display: grid; gap: 10px; margin-bottom: 8px; }
+.vs-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.vs-item h3 { margin: 0 0 6px; font-size: .95rem; }
+.vs-item p { margin: 4px 0 0; padding-left: 10px; border-left: 3px solid var(--line); color: var(--muted); }
+.vs-item p span { display: block; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.vs-item .us { border-left-color: var(--accent); color: var(--ink); font-weight: 600; }
+.vs-item .us span { color: var(--accent); }
+.acc { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
+.acc summary { cursor: pointer; font-weight: 600; }
