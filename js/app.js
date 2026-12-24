@@ -241,9 +241,7 @@
     var card = $('#card'); card.innerHTML = h; card.hidden = false;
     $('#cGo').addEventListener('click', function () { openRoute(); });
     if ($('#cQr')) $('#cQr').addEventListener('click', function () { $('#qrLoc').value = id; openAdmin('kodqr'); });
-    $('#cStreet').addEventListener('click', function () {
-      window.open('https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + l.lat + ',' + l.lng, '_blank', 'noopener');
-    });
+    $('#cStreet').addEventListener('click', function () { openStreet(l); });
     $('#cHere').addEventListener('click', function () { setHere(id); toast('You are at: ' + l.name); renderFromSelect(); });
     $('#cShare').addEventListener('click', function () { copyText(buildUrl(id, 'loc'), '\u2713 Link copied'); });
     renderFromSelect();
@@ -353,6 +351,7 @@
   /* ---------- tab ---------- */
   function showTab(name) {
     if (name !== 'imbas' && !$('#scanWin').hidden) closeScan();
+    if (name !== 'peta' && !$('#svWin').hidden) closeStreet();
     if (name === 'admin') { openAdmin('lokasi'); return; }
     $$('.tab').forEach(function (t) {
       var on = t.getAttribute('data-tab') === name;
@@ -712,7 +711,7 @@
   });
 
   /* Terbitkan */
-  function pubJson() { return JSON.stringify({ categories: CATS, locations: adm.filter(function (l) { return l.id !== admNewId; }) }, null, 2); }
+  function pubJson() { return JSON.stringify({ settings: { streetViewKey: svKey() }, categories: CATS, locations: adm.filter(function (l) { return l.id !== admNewId; }) }, null, 2); }
   $('#pubDl').addEventListener('click', function () { download('locations.json', new Blob([pubJson()], { type: 'application/json' })); });
   $('#pubCopy').addEventListener('click', function () { copyText(pubJson(), '\u2713 Data copied'); });
   $('#pubDone').addEventListener('click', function () { store.set('mpk_dirty', false); paintDirty(); toast('\u2713 Marked as done'); });
@@ -834,6 +833,35 @@
   if ('ontouchstart' in window && !store.get('mpk_hint_rot', false)) {
     store.set('mpk_hint_rot', true); setTimeout(function () { toast('Rotate the map with two fingers.'); }, 1500);
   }
+
+  /* ---------- paparan 360 dalam aplikasi (Google Street View Embed), tetingkap boleh diseret ---------- */
+  function svKey() { return store.get('mpk_svkey', '') || window.MPK_STREETVIEW_KEY || ''; }
+  var svWin = $('#svWin');
+  (function () {
+    var hd = $('#svHd'), drag = false, moved = false, y0 = 0, h0 = 0;
+    function min() { return hd.offsetHeight; }
+    function set(h) { svWin.style.height = Math.max(min(), Math.min(Math.round($('.app').clientHeight * 0.85), h)) + 'px'; }
+    window.svOpenSize = function () { set(Math.round($('.app').clientHeight * 0.55)); };
+    hd.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      drag = true; moved = false; y0 = e.clientY; h0 = svWin.offsetHeight;
+      try { hd.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    hd.addEventListener('pointermove', function (e) { if (!drag) return; var dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; set(h0 - dy); });
+    function end() { if (!drag) return; drag = false; if (!moved) { if (svWin.offsetHeight <= min() + 4) window.svOpenSize(); else set(0); } }
+    hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end);
+  })();
+  function openStreet(l) {
+    var key = svKey();
+    if (!key) { window.open('https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + l.lat + ',' + l.lng, '_blank', 'noopener'); return; }
+    $('#svTitle').textContent = '360° · ' + l.name;
+    $('#svFrame').src = 'https://www.google.com/maps/embed/v1/streetview?key=' + encodeURIComponent(key) + '&location=' + l.lat + ',' + l.lng + '&radius=100&fov=90';
+    svWin.hidden = false; window.svOpenSize();
+  }
+  function closeStreet() { svWin.hidden = true; $('#svFrame').src = 'about:blank'; }
+  $('#svClose').addEventListener('click', closeStreet);
+  $('#svKey').value = store.get('mpk_svkey', '');
+  $('#svKey').addEventListener('change', function () { store.set('mpk_svkey', $('#svKey').value.trim()); store.set('mpk_dirty', true); paintDirty(); toast('\u2713 Saved'); });
 
   /* ---------- kad pasang (PWA) ---------- */
   var deferred = null, standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;

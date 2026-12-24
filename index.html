@@ -238,6 +238,10 @@
   <div class="hd"><h2>Scan QR code</h2></div>
   <div class="awin-body scan-body"><video id="scanVid" playsinline muted></video><p id="scanMsg" class="muted" aria-live="polite">Point the camera at the QR code.</p></div>
 </div>
+<div id="svWin" class="awin split" hidden role="dialog" aria-label="360° view">
+  <div class="hd" id="svHd"><span class="abar" aria-hidden="true"></span><h2 id="svTitle">360° view</h2><button id="svClose" class="btn" type="button">Close</button></div>
+  <div class="awin-body sv-body"><iframe id="svFrame" title="360° view" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+</div>
 </main>
     <nav class="tabs" role="tablist" aria-label="Main menu">
       <button role="tab" class="tab is-active" data-tab="peta" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Map</button>
@@ -301,6 +305,7 @@
       <p class="muted">This file holds all your places. Send it to the developer, or upload it to the website, so everyone sees the changes.</p>
       <div class="row"><button id="pubCopy" class="btn" type="button">Copy data</button><button id="pubDone" class="btn" type="button">Already uploaded</button></div>
       <details class="adv"><summary>Technical settings (Advanced)</summary>
+        <div class="field"><label for="svKey">Google Maps key (in-app 360° view)</label><input id="svKey" type="text" placeholder="Empty = open Street View in a new tab" autocomplete="off"></div>
         <p class="muted">Delete all edits and go back to the original list.</p>
         <button id="admReset" class="btn danger" type="button">Restore original data</button>
       </details>
@@ -323,7 +328,7 @@
 if(!/^https?:/.test(location.protocol)||!window.fetch){go();return;}
 fetch('locations.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){
  if(Array.isArray(j)&&j.length)window.MPK_LOCATIONS=j;
- else if(j&&Array.isArray(j.locations)&&j.locations.length){window.MPK_LOCATIONS=j.locations;if(j.categories)for(var k in j.categories)window.MPK_CATEGORIES[k]=j.categories[k];}}).catch(function(){}).then(go);})();
+ else if(j&&Array.isArray(j.locations)&&j.locations.length){window.MPK_LOCATIONS=j.locations;if(j.categories)for(var k in j.categories)window.MPK_CATEGORIES[k]=j.categories[k];if(j.settings&&j.settings.streetViewKey)window.MPK_STREETVIEW_KEY=j.settings.streetViewKey;}}).catch(function(){}).then(go);})();
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>

@@ -95,3 +95,5 @@ Data peta: penyumbang OpenStreetMap (ODbL). Lapisan Esri dan satelit: Esri. Open
 - **English version**: the whole app interface, place data and QR poster text are in English. Saved places and types you created earlier keep the language they were typed in.
 
 - **360° view**: the place card opens Google Street View at the place's position in a new tab (no key needed). It shows imagery only where Google has coverage.
+
+- **In-app 360° view**: paste a Google Maps key (Maps Embed API) in Admin > Save > Technical settings. With a key, the 360° view opens in a sliding window inside the app. Without a key it opens Street View in a new tab. The key is saved in the backup data so every user gets it after you upload.
