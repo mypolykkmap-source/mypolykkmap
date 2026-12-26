@@ -894,12 +894,13 @@
 
   /* ---------- helaian senarai lokasi: seret naik atau turun, permulaan sentiasa tertutup ---------- */
   var panelEl = $('.panel'), grab = $('#grab'), sheetOpen = false, sDrag = false, sMoved = false, sY = 0, sH = 0;
-  function sheetMin() { return grab.offsetHeight + 12; }
+  function sheetMin() { return grab.offsetHeight + (parseFloat(getComputedStyle(panelEl).paddingBottom) || 0); }
   function sheetMax() { return Math.round($('.app').clientHeight * 0.6); }
   function setSheet(open, animate) {
     sheetOpen = open;
     panelEl.style.transition = animate === false ? 'none' : 'height .22s ease';
     panelEl.style.height = (open ? sheetMax() : sheetMin()) + 'px';
+    panelEl.style.overflowY = open ? 'auto' : 'hidden';
     grab.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   panelEl.addEventListener('transitionend', function () { map.invalidateSize(); });
