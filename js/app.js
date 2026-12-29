@@ -10,7 +10,7 @@
     });
   }
   var store = {
-    get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    get: function (k, d) { try { var v = localStorage.getItem(k), p = v ? JSON.parse(v) : null; return p === null ? d : p; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* abaikan */ } }
   };
   var toastTimer;
@@ -148,8 +148,7 @@
     if (!pts.length) { map.setView(window.MPK_CENTER, 17); return; }   /* tiada lokasi: jangan ranap */
     map.fitBounds(L.latLngBounds(pts).pad(0.15));
   }
-  fitCampus();
-  $('#btnFit').addEventListener('click', fitCampus);
+  $('#btnFit').addEventListener('click', function () { map.setView(window.MPK_CENTER, 17); });
 
   var routeLayer = null, userMarker = null;
   function clearRoute() {
