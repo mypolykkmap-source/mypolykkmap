@@ -416,3 +416,7 @@ body[data-tab="peta"] #pane-peta { padding-bottom: 14px; }
 .permbox[hidden] { display: none; }
 .permbox h3 { margin: 0 0 4px; }
 .permbox p { margin: 0 0 6px; }
+
+/* pilihan bahasa */
+.langrow { margin: 0 0 12px; }
+.langrow [aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }

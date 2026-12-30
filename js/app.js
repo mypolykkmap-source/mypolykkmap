@@ -318,7 +318,7 @@
     return locs.filter(function (l) {
       if (state.cat !== 'semua' && l.cat !== state.cat) return false;
       if (!q) return true;
-      return (l.name + ' ' + l.desc + ' ' + CATS[l.cat].label).toLowerCase().indexOf(q) !== -1;
+      return (l.name + ' ' + l.desc + ' ' + CATS[l.cat].label + ' ' + window.MPK_T(CATS[l.cat].label)).toLowerCase().indexOf(q) !== -1;
     });
   }
   function renderList() {
@@ -400,7 +400,7 @@
   var TURN = { 'left': 'Turn left', 'right': 'Turn right', 'straight': 'Continue straight', 'slight left': 'Bear left',
     'slight right': 'Bear right', 'sharp left': 'Turn sharp left', 'sharp right': 'Turn sharp right', 'uturn': 'Make a U-turn' };
   function stepText(s) {
-    var m = s.maneuver || {}, name = s.name ? ' di ' + esc(s.name) : '';
+    var m = s.maneuver || {}, name = s.name ? ' onto ' + esc(s.name) : '';
     if (m.type === 'arrive') return 'You have arrived';
     if (m.type === 'depart') return 'Head ' + compass(m.bearing_after || 0) + name;
     return (TURN[m.modifier] || 'Continue') + name;
@@ -458,7 +458,7 @@
   function setHere(id) {
     state.here = id;
     var b = $('#hereBadge');
-    b.innerHTML = '<span>\ud83d\udccd You are at: ' + esc(byId[id].name) + '</span><button type="button" id="hereX" aria-label="Kosongkan">&times;</button>';
+    b.innerHTML = '<span>\ud83d\udccd You are at: ' + esc(byId[id].name) + '</span><button type="button" id="hereX" aria-label="Clear">&times;</button>';
     b.hidden = false; refreshIcons();
     $('#hereX').addEventListener('click', function () { state.here = null; b.hidden = true; refreshIcons(); });
   }
@@ -517,11 +517,11 @@
     if (withLabel) {
       g.textAlign = 'center'; g.fillStyle = '#12263f';
       g.font = '700 30px "Space Grotesk", Arial, sans-serif';
-      g.fillText(mode === 'at' ? 'YOU ARE HERE' : 'GO TO HERE', size / 2, size + 6);
+      g.fillText(window.MPK_T(mode === 'at' ? 'YOU ARE HERE' : 'GO TO HERE'), size / 2, size + 6);
       g.font = '600 26px Arial, sans-serif';
       wrapText(g, l.name, size / 2, size + 44, size - 40, 30);
       g.font = '400 20px Arial, sans-serif'; g.fillStyle = '#c8102e';
-      g.fillText('Scan with your phone camera \u00b7 MyPolyKKMap', size / 2, c.height - 14);
+      g.fillText(window.MPK_T('Scan with your phone camera \u00b7 MyPolyKKMap'), size / 2, c.height - 14);
     }
     return c;
   }
@@ -639,7 +639,7 @@
     function line(c) {
       var a = by[c], m = mean(a.map(function (t) { return t.secs; }));
       var okr = a.length ? Math.round(100 * a.filter(function (t) { return t.correct; }).length / a.length) : null;
-      return [m === null ? '-' : m.toFixed(1) + ' s', okr === null ? '-' : okr + '% correct', a.length + ' percubaan'];
+      return [m === null ? '-' : m.toFixed(1) + ' s', okr === null ? '-' : okr + '% correct', a.length + ' attempts'];
     }
     var d = line('dengan'), t = line('tanpa');
     var avgs = LIKERT.map(function (_, i) { return mean(surveys.map(function (s) { return s.answers[i]; })); });
