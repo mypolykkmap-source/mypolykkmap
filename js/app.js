@@ -148,7 +148,7 @@
     if (!pts.length) { map.setView(window.MPK_CENTER, 17); return; }   /* tiada lokasi: jangan ranap */
     map.fitBounds(L.latLngBounds(pts).pad(0.15));
   }
-  $('#btnFit').addEventListener('click', function () { map.setView(window.MPK_CENTER, 17); });
+  $('#btnFit').addEventListener('click', function () { follow = false; map.setView(window.MPK_CENTER, 17); });
 
   var routeLayer = null, userMarker = null;
   function clearRoute() {
@@ -157,21 +157,111 @@
   }
 
   /* ---------- lokasi pengguna ---------- */
-  function locate(cb) {
+  var accCircle = null, watchId = null, follow = false, gotFix = false, warned = false;
+  var GPS_OPTS = { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 };
+  function showPosition(pos) {
+    state.userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    var ll = [state.userPos.lat, state.userPos.lng], acc = pos.coords.accuracy || 0;
+    if (!userMarker) {
+      accCircle = L.circle(ll, { radius: acc, color: '#1f5fae', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map);
+      userMarker = L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#1f5fae', fillOpacity: 1 }).addTo(map).bindTooltip('Your location');
+    } else {
+      userMarker.setLatLng(ll); accCircle.setLatLng(ll).setRadius(acc);
+    }
+  }
+  /* ---------- kon arah: ke mana pengguna menghadap ---------- */
+  var cone = null, heading = null, coneAngle = null, hasCompass = false;
+  function northOnScreen() {   /* sudut arah utara pada skrin, ambil kira peta yang diputar */
+    var c = map.getCenter(), a = map.latLngToContainerPoint(c), b = map.latLngToContainerPoint([c.lat + 0.001, c.lng]);
+    return Math.atan2(b.x - a.x, a.y - b.y) * 180 / Math.PI;
+  }
+  function paintCone() {
+    if (!userMarker || heading === null || watchId === null) { if (cone) { map.removeLayer(cone); cone = null; coneAngle = null; } return; }
+    if (!cone) {
+      cone = L.marker(userMarker.getLatLng(), { interactive: false, keyboard: false, zIndexOffset: -1000, icon: L.divIcon({
+        className: 'heading-cone', iconSize: [96, 96], iconAnchor: [48, 48],
+        html: '<svg viewBox="-48 -48 96 96" width="96" height="96" aria-hidden="true"><defs><radialGradient id="coneFill" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="46"><stop offset="0.2" stop-color="#1f5fae" stop-opacity="0.75"/><stop offset="1" stop-color="#1f5fae" stop-opacity="0.05"/></radialGradient></defs><path d="M-6.5 -9.5 L-23 -39.8 A46 46 0 0 1 23 -39.8 L6.5 -9.5 A11.5 11.5 0 0 0 -6.5 -9.5 Z" fill="url(#coneFill)"/></svg>'
+      }) }).addTo(map);
+    } else { cone.setLatLng(userMarker.getLatLng()); }
+    var el = cone.getElement().firstChild, target = heading + northOnScreen();
+    /* pilih pusingan paling pendek supaya kon tidak berpusing penuh di 0/360 */
+    coneAngle = coneAngle === null ? target : coneAngle + ((target - coneAngle) % 360 + 540) % 360 - 180;
+    el.style.transform = 'rotate(' + coneAngle + 'deg)';
+  }
+  function onOrient(e) {
+    var h = null;
+    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;               /* iPhone / iPad */
+    else if (e.alpha !== null && (e.absolute || e.type === 'deviceorientationabsolute')) h = 360 - e.alpha;   /* Android */
+    if (h === null) return;
+    var turned = (screen.orientation && screen.orientation.angle) || window.orientation || 0;   /* telefon melintang */
+    hasCompass = true; heading = (h + turned + 360) % 360;
+    paintCone();
+  }
+  function startCompass() {
+    var D = window.DeviceOrientationEvent; if (!D) return;
+    function listen() {
+      if (watchId === null) return;
+      window.addEventListener('deviceorientationabsolute', onOrient);
+      window.addEventListener('deviceorientation', onOrient);
+    }
+    if (typeof D.requestPermission === 'function') {   /* iOS: mesti dipanggil terus daripada ketikan butang */
+      D.requestPermission().then(function (s) { if (s === 'granted') listen(); else toast('Allow motion sensors in your browser settings to see which way you are facing.'); }).catch(function () { /* tiada kon */ });
+    } else { setTimeout(listen, 0); }
+  }
+  function stopCompass() {
+    window.removeEventListener('deviceorientationabsolute', onOrient);
+    window.removeEventListener('deviceorientation', onOrient);
+    heading = null; hasCompass = false; paintCone();
+  }
+  map.on('rotate', paintCone);
+  function removePosition() {
+    if (userMarker) { map.removeLayer(userMarker); map.removeLayer(accCircle); }
+    userMarker = accCircle = null; state.userPos = null;
+  }
+  function locate(cb) {   /* satu bacaan sahaja (untuk arah perjalanan) */
     if (!navigator.geolocation) { toast('This browser does not support GPS'); return; }
     toast('Finding your location...');
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      state.userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      if (userMarker) map.removeLayer(userMarker);
-      userMarker = L.circleMarker([state.userPos.lat, state.userPos.lng], {
-        radius: 8, color: '#fff', weight: 3, fillColor: '#1f5fae', fillOpacity: 1
-      }).addTo(map).bindTooltip('Your location');
-      if (cb) cb(); else map.setView([state.userPos.lat, state.userPos.lng], 18);
-    }, function () {
+    navigator.geolocation.getCurrentPosition(function (pos) { showPosition(pos); if (cb) cb(); }, function () {
       toast('Could not find your location. Pick a starting point from the list.');
-    }, { enableHighAccuracy: true, timeout: 10000 });
+    }, GPS_OPTS);
   }
-  $('#btnLocate').addEventListener('click', function () { locate(); });
+  /* ---------- lokasi langsung: kekal aktif sehingga dihentikan ---------- */
+  function paintLive() {
+    var b = $('#btnLocate'), on = watchId !== null, label = on ? 'Live location is on' : 'Start live location';
+    b.setAttribute('aria-pressed', String(on)); b.title = label; b.setAttribute('aria-label', label);
+  }
+  function stopLive() {
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = null; follow = false; stopCompass(); removePosition(); paintLive();
+  }
+  function startLive() {
+    if (!navigator.geolocation) { toast('This browser does not support GPS'); return; }
+    follow = true; gotFix = false; warned = false;
+    toast('Finding your location...');
+    watchId = navigator.geolocation.watchPosition(function (pos) {
+      showPosition(pos); warned = false;
+      /* tanpa kompas: guna arah pergerakan GPS semasa berjalan */
+      if (!hasCompass) { var c = pos.coords; heading = (typeof c.heading === 'number' && !isNaN(c.heading) && c.speed > 0.5) ? c.heading : null; }
+      paintCone();
+      var ll = [state.userPos.lat, state.userPos.lng];
+      if (follow) map.setView(ll, gotFix ? map.getZoom() : 18);
+      if (!gotFix) toast('Live location on. Tap the button again to stop.');
+      gotFix = true;
+    }, function (err) {
+      if (err.code === 1) { stopLive(); toast('Location permission is blocked. Allow it in your browser settings.'); }
+      else if (!gotFix && !warned) { warned = true; toast('Weak GPS signal. Still trying...'); }
+    }, GPS_OPTS);
+    startCompass();
+    paintLive();
+  }
+  /* ketik: mula; ketik lagi: henti. Jika peta sudah digerakkan, ketik sekali untuk kembali ke kedudukan anda. */
+  $('#btnLocate').addEventListener('click', function () {
+    if (watchId === null) { startLive(); return; }
+    if (!follow && state.userPos) { follow = true; map.setView([state.userPos.lat, state.userPos.lng], Math.max(map.getZoom(), 18)); return; }
+    stopLive();
+  });
+  map.on('dragstart', function () { follow = false; });
+  paintLive();
 
   /* ---------- senarai, carian, kategori ---------- */
   function renderChips() {
@@ -226,6 +316,7 @@
     state.selected = id;
     refreshIcons(); renderList();
     setSheet(true);
+    if (pan !== false) follow = false;
     if (pan !== false) map.setView([l.lat, l.lng], Math.max(map.getZoom(), 18));
     var c = CATS[l.cat];
     var h = '<h2>' + esc(l.name) + '</h2><div class="muted">' + esc(c.label) + '</div>' +
@@ -310,6 +401,7 @@
     });
   }
   function drawRoute(pts, dashed) {
+    follow = false;
     if (routeLayer) map.removeLayer(routeLayer);
     routeLayer = L.polyline(pts, { color: '#c8102e', weight: 6, opacity: .85, dashArray: dashed ? '2 10' : null, lineCap: 'round' }).addTo(map);
     map.fitBounds(routeLayer.getBounds().pad(0.25));
@@ -338,7 +430,7 @@
     if (p.at && byId[p.at]) {
       setHere(p.at);
       toast('You are at: ' + byId[p.at].name);
-      if (!p.loc) { map.setView([byId[p.at].lat, byId[p.at].lng], 18); }
+      if (!p.loc) { follow = false; map.setView([byId[p.at].lat, byId[p.at].lng], 18); }
     }
     if (p.loc && byId[p.loc]) {
       select(p.loc, true);
@@ -652,7 +744,7 @@
 
   function adminFocus(id) {
     var o = byAdm(id); if (!o) return;
-    state.selected = id; refreshIcons();
+    follow = false; state.selected = id; refreshIcons();
     if (markers[id]) { if (draft) { map.removeLayer(draft); draft = null; } }
     else {
       var ll = [o.lat, o.lng];

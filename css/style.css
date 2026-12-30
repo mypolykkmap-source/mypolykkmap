@@ -315,7 +315,10 @@ body[data-tab="imbas"] .panel, body[data-tab="imbas"] .top { display: none; }
 
 /* putar peta */
 .map-tools { bottom: 38px; z-index: 1100; }
+.heading-cone { pointer-events: none; }
+.heading-cone svg { display: block; transition: transform .15s linear; }
 .map-tools .rot { display: flex; gap: 6px; }
+.map-tools #btnLocate[aria-pressed="true"] { background: #1f5fae; color: #fff; }
 .map-tools .rot button { flex: 1; padding: 8px 0; min-width: 40px; font-size: 1rem; line-height: 1; display: grid; place-items: center; }
 .map-tools .rot svg { width: 18px; height: 18px; color: var(--ink); transition: transform .1s; }
 

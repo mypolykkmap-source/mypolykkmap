@@ -1,7 +1,4 @@
 {
-  "settings": {
-    "streetViewKey": ""
-  },
   "categories": {
     "pintu": {
       "label": "Pintu masuk",
@@ -57,16 +54,6 @@
       "label": "Kampus luar",
       "short": "H",
       "color": "#8a2d6b"
-    },
-    "gerai": {
-      "label": "Gerai",
-      "short": "G",
-      "color": "#0b6e6e"
-    },
-    "pusat-islam": {
-      "label": "Pusat Islam",
-      "short": "P",
-      "color": "#0b6e6e"
     }
   },
   "locations": [
@@ -74,29 +61,9 @@
       "id": "lokasi-mxsuij1d",
       "name": "Pintu Utama",
       "cat": "pintu",
-      "lat": 6.097953,
-      "lng": 116.163378,
+      "lat": 6.097299,
+      "lng": 116.162812,
       "oku": false,
-      "verified": true,
-      "desc": ""
-    },
-    {
-      "id": "tempat-my83p42e",
-      "name": "Gerai",
-      "cat": "gerai",
-      "lat": 6.096865,
-      "lng": 116.162318,
-      "oku": false,
-      "verified": true,
-      "desc": ""
-    },
-    {
-      "id": "tempat-my8y8ol5",
-      "name": "Pusat Islam",
-      "cat": "pusat-islam",
-      "lat": 6.097528,
-      "lng": 116.15972,
-      "oku": true,
       "verified": true,
       "desc": ""
     }
