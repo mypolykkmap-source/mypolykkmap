@@ -1,4 +1,7 @@
 {
+  "settings": {
+    "streetViewKey": ""
+  },
   "categories": {
     "pintu": {
       "label": "Pintu masuk",
@@ -54,6 +57,16 @@
       "label": "Kampus luar",
       "short": "H",
       "color": "#8a2d6b"
+    },
+    "gerai": {
+      "label": "Gerai",
+      "short": "G",
+      "color": "#0b6e6e"
+    },
+    "pusat-islam": {
+      "label": "Pusat Islam",
+      "short": "P",
+      "color": "#0b6e6e"
     }
   },
   "locations": [
@@ -61,9 +74,59 @@
       "id": "lokasi-mxsuij1d",
       "name": "Pintu Utama",
       "cat": "pintu",
-      "lat": 6.097299,
-      "lng": 116.162812,
+      "lat": 6.097953,
+      "lng": 116.163378,
       "oku": false,
+      "verified": true,
+      "desc": ""
+    },
+    {
+      "id": "tempat-my83p42e",
+      "name": "Gerai",
+      "cat": "gerai",
+      "lat": 6.096865,
+      "lng": 116.162318,
+      "oku": false,
+      "verified": true,
+      "desc": ""
+    },
+    {
+      "id": "tempat-my8y8ol5",
+      "name": "Pusat Islam",
+      "cat": "pusat-islam",
+      "lat": 6.097466,
+      "lng": 116.159722,
+      "oku": true,
+      "verified": true,
+      "desc": ""
+    },
+    {
+      "id": "tempat-my9uvtno",
+      "name": "Kaferia",
+      "cat": "kafeteria",
+      "lat": 6.097671,
+      "lng": 116.160489,
+      "oku": true,
+      "verified": true,
+      "desc": ""
+    },
+    {
+      "id": "tempat-my9v0ox9",
+      "name": "Koperasi Politeknik Kota Kinabalu",
+      "cat": "kuliah",
+      "lat": 6.104927,
+      "lng": 116.147686,
+      "oku": false,
+      "verified": true,
+      "desc": ""
+    },
+    {
+      "id": "tempat-my9v3he2",
+      "name": "Koperasi Politeknik Kota Kinabalu",
+      "cat": "kuliah",
+      "lat": 6.097616,
+      "lng": 116.160117,
+      "oku": true,
       "verified": true,
       "desc": ""
     }
