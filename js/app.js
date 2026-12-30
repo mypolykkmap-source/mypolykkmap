@@ -156,6 +156,44 @@
     $('#routeOut').innerHTML = '';
   }
 
+  /* ---------- mesej kebenaran (lokasi, sensor gerakan, kamera) ----------
+     Laman web tidak boleh menghidupkan kebenaran sendiri. Butang "Allow" hanya memanggil
+     soalan pelayar; jika sudah disekat, pengguna mesti ubah dalam tetapan. */
+  var PERM_TEXT = {
+    geolocation: {
+      ask: ['Allow location', 'To show where you are, tap Allow, then choose Allow when your browser asks.'],
+      blocked: ['Location is blocked', 'Tap the icon beside the web address, open Permissions or Site settings, and set Location to Allow. Check that your phone\'s Location is on too. Then tap Try again.']
+    },
+    motion: {
+      ask: ['Allow motion sensors', 'To show which way you are facing, tap Allow, then choose Allow if you are asked.'],
+      blocked: ['Motion sensors are blocked', 'Android: open your browser\'s Site settings, then Motion sensors, and allow this site. iPhone: close the browser completely and open it again. Then tap Try again. The map still works without this.']
+    },
+    camera: {
+      ask: ['Allow camera', 'To scan QR codes, tap Allow, then choose Allow when your browser asks.'],
+      blocked: ['Camera is blocked', 'Tap the icon beside the web address, open Permissions or Site settings, and set Camera to Allow. Then tap Try again.']
+    }
+  };
+  var perms = {};
+  ['geolocation', 'camera'].forEach(function (n) {
+    if (!navigator.permissions) return;
+    navigator.permissions.query({ name: n }).then(function (s) { perms[n] = s; }).catch(function () { /* tidak disokong */ });
+  });
+  var permThen = null;
+  function askPermission(kind, blocked, then) {
+    var t = PERM_TEXT[kind][blocked ? 'blocked' : 'ask'];
+    $('#permTitle').textContent = t[0]; $('#permText').textContent = t[1];
+    $('#permOk').textContent = blocked ? 'Try again' : 'Allow';
+    permThen = then; $('#permBox').hidden = false;
+  }
+  function closePermission() { $('#permBox').hidden = true; permThen = null; }
+  $('#permOk').addEventListener('click', function () { var f = permThen; closePermission(); if (f) f(); });
+  $('#permNo').addEventListener('click', closePermission);
+  /* jalankan terus jika sudah dibenarkan (atau tidak diketahui); jika tidak, tunjuk mesej dahulu */
+  function withPermission(kind, run) {
+    var s = perms[kind] && perms[kind].state;
+    if (s === 'prompt' || s === 'denied') askPermission(kind, s === 'denied', run); else run();
+  }
+
   /* ---------- lokasi pengguna ---------- */
   var accCircle = null, watchId = null, follow = false, gotFix = false, warned = false;
   var GPS_OPTS = { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 };
@@ -205,7 +243,7 @@
       window.addEventListener('deviceorientation', onOrient);
     }
     if (typeof D.requestPermission === 'function') {   /* iOS: mesti dipanggil terus daripada ketikan butang */
-      D.requestPermission().then(function (s) { if (s === 'granted') listen(); else toast('Allow motion sensors in your browser settings to see which way you are facing.'); }).catch(function () { /* tiada kon */ });
+      D.requestPermission().then(function (s) { if (s === 'granted') listen(); else if (watchId !== null) askPermission('motion', true, startCompass); }).catch(function () { if (watchId !== null) askPermission('motion', false, startCompass); });
     } else { setTimeout(listen, 0); }
   }
   function stopCompass() {
@@ -221,8 +259,9 @@
   function locate(cb) {   /* satu bacaan sahaja (untuk arah perjalanan) */
     if (!navigator.geolocation) { toast('This browser does not support GPS'); return; }
     toast('Finding your location...');
-    navigator.geolocation.getCurrentPosition(function (pos) { showPosition(pos); if (cb) cb(); }, function () {
-      toast('Could not find your location. Pick a starting point from the list.');
+    navigator.geolocation.getCurrentPosition(function (pos) { showPosition(pos); if (cb) cb(); }, function (err) {
+      if (err.code === 1) askPermission('geolocation', true, function () { locate(cb); });
+      else toast('Could not find your location. Pick a starting point from the list.');
     }, GPS_OPTS);
   }
   /* ---------- lokasi langsung: kekal aktif sehingga dihentikan ---------- */
@@ -248,7 +287,7 @@
       if (!gotFix) toast('Live location on. Tap the button again to stop.');
       gotFix = true;
     }, function (err) {
-      if (err.code === 1) { stopLive(); toast('Location permission is blocked. Allow it in your browser settings.'); }
+      if (err.code === 1) { stopLive(); askPermission('geolocation', true, startLive); }
       else if (!gotFix && !warned) { warned = true; toast('Weak GPS signal. Still trying...'); }
     }, GPS_OPTS);
     startCompass();
@@ -256,7 +295,7 @@
   }
   /* ketik: mula; ketik lagi: henti. Jika peta sudah digerakkan, ketik sekali untuk kembali ke kedudukan anda. */
   $('#btnLocate').addEventListener('click', function () {
-    if (watchId === null) { startLive(); return; }
+    if (watchId === null) { withPermission('geolocation', startLive); return; }
     if (!follow && state.userPos) { follow = true; map.setView([state.userPos.lat, state.userPos.lng], Math.max(map.getZoom(), 18)); return; }
     stopLive();
   });
@@ -370,7 +409,7 @@
     var dest = byId[state.selected]; if (!dest) return;
     var v = $('#from').value;
     if (v === 'gps') {
-      if (!state.userPos) { locate(findRoute); return; }
+      if (!state.userPos) { withPermission('geolocation', function () { locate(findRoute); }); return; }
     }
     var from = v === 'gps' ? state.userPos : byId[v];
     if (!from) return;
@@ -440,7 +479,7 @@
   window.addEventListener('hashchange', applyHash);
 
   /* ---------- tab ---------- */
-  function showTab(name) {
+  function showTab(name) { closePermission();
     if (name !== 'imbas' && !$('#scanWin').hidden) closeScan();
     if (name !== 'peta' && !$('#svWin').hidden) closeStreet();
     if (name === 'admin') { openAdmin('lokasi'); return; }
@@ -906,13 +945,19 @@
     }
     scanTimer = setTimeout(scanTick, 150);
   }
-  function startScan() {
+  function startScan(asked) {
     scanWin.hidden = false; scanSay('Point the camera at the QR code.');
+    var again = function () { if (document.body.getAttribute('data-tab') === 'imbas') startScan(true); };
+    var cam = perms.camera && perms.camera.state;
+    if (asked !== true && (cam === 'prompt' || cam === 'denied')) { scanSay('Camera permission needed.'); askPermission('camera', cam === 'denied', again); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.jsQR) { scanSay('Camera not available. Use your phone\'s normal camera.'); return; }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (s) {
       if (document.body.getAttribute('data-tab') !== 'imbas') { s.getTracks().forEach(function (t) { t.stop(); }); return; }
       scanStream = s; scanVid.srcObject = s; scanVid.play(); scanTick();
-    }).catch(function () { scanSay('Camera blocked. Allow the camera, or use your phone\'s normal camera.'); });
+    }).catch(function (err) {
+      scanSay('Camera blocked. Allow the camera, or use your phone\'s normal camera.');
+      if (err && err.name === 'NotAllowedError' && document.body.getAttribute('data-tab') === 'imbas') askPermission('camera', true, again);
+    });
   }
 
   /* ---------- putar peta 360 darjah: dua jari, Shift + roda tetikus, atau butang ---------- */
