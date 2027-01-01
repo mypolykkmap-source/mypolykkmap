@@ -67,6 +67,26 @@
       "label": "Pusat Islam",
       "short": "P",
       "color": "#0b6e6e"
+    },
+    "residential": {
+      "label": "Residential",
+      "short": "R",
+      "color": "#ffffff"
+    },
+    "residential-college": {
+      "label": "Residential College",
+      "short": "R",
+      "color": "#0000ff"
+    },
+    "logistics": {
+      "label": "Logistics",
+      "short": "L",
+      "color": "#ff00ff"
+    },
+    "event-venue": {
+      "label": "Event Venue",
+      "short": "EV",
+      "color": "#0b6e6e"
     }
   },
   "locations": [
@@ -74,8 +94,8 @@
       "id": "lokasi-mxsuij1d",
       "name": "Pintu Utama",
       "cat": "pintu",
-      "lat": 6.097953,
-      "lng": 116.163378,
+      "lat": 6.097299,
+      "lng": 116.162812,
       "oku": false,
       "verified": true,
       "desc": ""
@@ -111,22 +131,72 @@
       "desc": ""
     },
     {
-      "id": "tempat-my9v0ox9",
+      "id": "tempat-my9v3he2",
       "name": "Koperasi Politeknik Kota Kinabalu",
       "cat": "kuliah",
-      "lat": 6.104927,
-      "lng": 116.147686,
+      "lat": 6.097577,
+      "lng": 116.160149,
+      "oku": true,
+      "verified": true,
+      "desc": ""
+    },
+    {
+      "id": "tempat-myd4g4l8",
+      "name": "Kamsis Block B",
+      "cat": "residential-college",
+      "lat": 6.09696,
+      "lng": 116.161094,
       "oku": false,
       "verified": true,
       "desc": ""
     },
     {
-      "id": "tempat-my9v3he2",
-      "name": "Koperasi Politeknik Kota Kinabalu",
-      "cat": "kuliah",
-      "lat": 6.097616,
-      "lng": 116.160117,
-      "oku": true,
+      "id": "tempat-myd4hsql",
+      "name": "Kamsis Block D",
+      "cat": "residential-college",
+      "lat": 6.096249,
+      "lng": 116.160558,
+      "oku": false,
+      "verified": true,
+      "desc": ""
+    },
+    {
+      "id": "tempat-myd4iyxc",
+      "name": "Kamsis Block K",
+      "cat": "residential-college",
+      "lat": 6.097088,
+      "lng": 116.15898,
+      "oku": false,
+      "verified": true,
+      "desc": ""
+    },
+    {
+      "id": "tempat-myd4jw31",
+      "name": "Kamsis Block O",
+      "cat": "residential-college",
+      "lat": 6.098591,
+      "lng": 116.158097,
+      "oku": false,
+      "verified": true,
+      "desc": ""
+    },
+    {
+      "id": "tempat-myd4nrig",
+      "name": "Thunder Flash Logistics",
+      "cat": "logistics",
+      "lat": 6.098241,
+      "lng": 116.159364,
+      "oku": false,
+      "verified": true,
+      "desc": ""
+    },
+    {
+      "id": "tempat-myd4pg3l",
+      "name": "Rafflesia Hall",
+      "cat": "event-venue",
+      "lat": 6.0986,
+      "lng": 116.161466,
+      "oku": false,
       "verified": true,
       "desc": ""
     }
