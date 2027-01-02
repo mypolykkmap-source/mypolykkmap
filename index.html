@@ -59,14 +59,11 @@
     <div class="grab" id="grab" role="button" tabindex="0" aria-expanded="false" aria-label="Location list. Drag up or down, or press to open or close">
       <span class="grab-bar" aria-hidden="true"></span>
       <h3 class="list-title">Location list <span id="count" class="muted"></span></h3>
+      <button id="toAdmin" class="btn" type="button">Admin tools</button>
     </div>
 
     <!-- PETA -->
     <div class="pane is-active" id="pane-peta">
-      <div id="calibNote" class="warn calib" hidden>
-        <span>Pins are still at estimated positions, not on the real campus.</span>
-        <button id="btnCalibOpen" class="btn" type="button">Set campus location</button>
-      </div>
 
       <div id="card" class="card" hidden></div>
 
@@ -85,32 +82,6 @@
 
       <ul id="list" class="list"></ul>
 
-      <details class="tools" id="toolsBox">
-        <summary>Fix building positions</summary>
-        <p class="muted">Step 1: move all pins to the campus. Step 2: fix each building.</p>
-
-        <h3>Step 1: place the campus in the right spot</h3>
-        <p class="muted">Drag the map to the polytechnic and press the button, or paste Google Maps coordinates.</p>
-        <div class="row"><button id="btnShiftCenter" class="btn primary" type="button">Move to the map centre now</button></div>
-        <div class="row">
-          <label class="sr-only" for="shiftTo">Coordinates</label>
-          <input id="shiftTo" type="text" placeholder="e.g. 6.0123, 116.1234">
-          <button id="btnShiftTo" class="btn" type="button">Move</button>
-        </div>
-
-        <h3>Step 2: fix each building</h3>
-        <label class="check"><input id="editMode" type="checkbox"> Move pins on the map</label>
-        <h3>Step 3: save</h3>
-        <p class="muted">Save through Admin > Places.</p>
-        <div hidden>
-        <div class="row">
-          <button id="btnExportCoords" class="btn" type="button">Generate coordinates data</button>
-          <button id="btnResetCoords" class="btn" type="button">Reset</button>
-        </div>
-        <textarea id="coordsOut" rows="6" readonly placeholder="Coordinates data appears here"></textarea>
-        <button id="btnCopyCoords" class="btn" type="button">Copy</button>
-        </div>
-      </details>
     </div>
 
     <!-- UJIAN -->
@@ -251,7 +222,7 @@
       <button role="tab" class="tab" id="navAdmin" data-tab="admin" aria-selected="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/></svg>Admin</button>
     </nav>
 <div id="adminWin" class="awin" hidden role="dialog" aria-modal="true" aria-label="Admin tools">
-  <div class="hd" id="ahd"><span class="abar" aria-hidden="true"></span><h2>Admin tools</h2><button class="btn admLockBtn" type="button">Lock</button><button id="admClose" class="btn" type="button">Close</button></div>
+  <div class="hd" id="ahd"><span class="abar" aria-hidden="true"></span><h2>Admin tools</h2><button class="btn admLockBtn" type="button">Lock</button><button id="admClose" class="btn" type="button">Location list</button></div>
   <div class="awin-body">
     <div class="subtabs" data-for="admin"><button class="sub is-active" data-sub="lokasi" type="button">Places</button><button class="sub" data-sub="kodqr" type="button">QR codes</button><button class="sub" data-sub="terbit" type="button">Save<i id="pubDot" class="dotmark" hidden></i></button></div>
 
@@ -273,8 +244,11 @@
           <button id="acAdd" class="btn primary" type="button">Add type</button>
         </div>
         <div class="field"><label for="admDesc">Description</label><textarea id="admDesc" rows="2"></textarea></div>
+        <div class="field"><label>Photo</label><img id="admPhotoPrev" class="photo-prev" alt="" hidden>
+          <div class="row"><button id="admPhotoPick" class="btn" type="button">Choose photo</button><button id="admPhotoDel" class="btn danger" type="button" hidden>Remove photo</button></div>
+          <input id="admPhotoFile" type="file" accept="image/*" hidden></div>
         <label class="check"><input id="admOku" type="checkbox"> Accessible</label>
-        <div class="field"><label>Position</label><span class="muted">Drag the pin on the map.</span><button id="admCenter" class="btn" type="button">Place at map centre</button></div>
+        <div class="field"><label>Position</label><span class="muted">Pins are locked until you press Move this pin.</span><button id="admMove" class="btn" type="button" aria-pressed="false">Move this pin</button><button id="admCenter" class="btn" type="button">Place at map centre</button></div>
         <div class="row"><button id="admSave" class="btn primary" type="button">Save</button><button id="admDel" class="btn danger" type="button">Delete</button></div>
         <div id="admDelAsk" class="warn" hidden>Delete this place? <span class="row"><button id="admDelYes" class="btn danger" type="button">Yes, delete</button><button id="admDelNo" class="btn" type="button">Cancel</button></span></div>
         <details class="adv"><summary>Technical settings (Advanced)</summary>
@@ -320,6 +294,7 @@
   <p id="permText"></p>
   <div class="row"><button id="permOk" class="btn primary" type="button">Allow</button><button id="permNo" class="btn" type="button">Not now</button></div>
 </div>
+<div id="photoBox" class="photobox" role="dialog" aria-label="Photo" hidden><img id="photoBig" alt=""><button class="btn" type="button">Close</button></div>
 <div id="toast" class="toast" role="status" hidden></div>
 <section id="sheet" class="sheet" aria-hidden="true"></section>
 

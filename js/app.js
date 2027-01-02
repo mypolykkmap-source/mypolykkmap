@@ -11,7 +11,7 @@
   }
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(k), p = v ? JSON.parse(v) : null; return p === null ? d : p; } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* abaikan */ } }
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
   var toastTimer;
   function toast(msg) {
@@ -126,23 +126,64 @@
     var cls = 'pin' + (state.selected === l.id ? ' is-sel' : '') + (state.here === l.id ? ' is-here' : '');
     return L.divIcon({
       className: cls,
-      html: '<span style="background:' + c.color + '"><b>' + c.short + '</b></span>',
+      html: '<span style="background:' + c.color + '"><b>' + c.short + '</b></span><em class="pin-label">' + esc(l.name) + '</em>',
       iconSize: [30, 30], iconAnchor: [15, 36]
     });
   }
-  locs.forEach(function (l) {
+  function createMarker(l) {
     var m = L.marker([l.lat, l.lng], { icon: pinIcon(l), title: l.name, draggable: false, keyboard: true });
-    m.on('click', function () { select(l.id, false); });
-    m.on('dragend', function () {
-      var p = m.getLatLng();
-      l.lat = +p.lat.toFixed(6); l.lng = +p.lng.toFixed(6); l.verified = true;
-      overrides[l.id] = [l.lat, l.lng]; store.set('mpk_coords', overrides);
-      toast(l.name + ' updated');
+    m.on('click', function () {
+      select(l.id, false);
+      if (adminOn && adminShown()) openEdit(l.id);
+    });
+    m.on('dragend', function () {   /* hanya penanda yang dibuka kuncinya; disimpan apabila Save ditekan */
+      var p = m.getLatLng(); $('#admLat').value = p.lat.toFixed(6); $('#admLng').value = p.lng.toFixed(6);
     });
     m.addTo(map);
     markers[l.id] = m;
-  });
-  function refreshIcons() { locs.forEach(function (l) { markers[l.id].setIcon(pinIcon(l)); }); }
+  }
+  locs.forEach(createMarker);
+  function refreshIcons() { locs.forEach(function (l) { markers[l.id].setIcon(pinIcon(l)); }); scheduleLabels(); }
+
+  /* ---------- nama pada peta: tunjuk hanya jika ada ruang (tiada pertindihan) ---------- */
+  var LABEL_ZOOM = 17, DOT_ZOOM = 15, labelFrame = 0;
+  var LABEL_RANK = ['pintu', 'pentadbiran', 'jabatan', 'dewan', 'perpustakaan', 'kafeteria', 'kuliah', 'surau', 'parkir', 'luar', 'tandas'];
+  function scheduleLabels() { if (!labelFrame) labelFrame = requestAnimationFrame(layoutLabels); }
+  function layoutLabels() {
+    labelFrame = 0;
+    var zoom = map.getZoom(), size = map.getSize(), taken = [], items = [];
+    map.getContainer().classList.toggle('pins-small', zoom <= DOT_ZOOM);
+    function rank(l) {
+      if (l.id === state.selected) return -2;
+      if (l.id === state.here) return -1;
+      var i = LABEL_RANK.indexOf(l.cat); return i < 0 ? LABEL_RANK.length : i;
+    }
+    locs.forEach(function (l) {
+      var m = markers[l.id], el = m && map.hasLayer(m) && m.getElement(); if (!el) return;
+      var tag = el.querySelector('.pin-label'); if (!tag) return;
+      tag.classList.remove('show', 'left');
+      var p = map.latLngToContainerPoint(m.getLatLng());
+      if (p.x < 0 || p.y < 0 || p.x > size.x || p.y > size.y) return;
+      taken.push({ x1: p.x - 14, y1: p.y - 36, x2: p.x + 14, y2: p.y, id: l.id });   /* ruang penanda */
+      items.push({ l: l, p: p, tag: tag, r: rank(l) });
+    });
+    items.sort(function (a, b) { return a.r - b.r; });
+    items.forEach(function (it) {
+      var must = it.l.id === state.selected;
+      if (zoom < LABEL_ZOOM && !must) return;
+      var w = it.tag.offsetWidth, h = it.tag.offsetHeight; if (!w) return;
+      var y1 = it.p.y - 21 - h / 2;
+      function box(left) { var x1 = left ? it.p.x - 18 - w : it.p.x + 18; return { x1: x1, y1: y1, x2: x1 + w, y2: y1 + h }; }
+      function free(b) {
+        return b.x1 >= 0 && b.x2 <= size.x && taken.every(function (t) { return t.id === it.l.id || b.x2 < t.x1 || b.x1 > t.x2 || b.y2 < t.y1 || b.y1 > t.y2; });
+      }
+      var side = free(box(false)) ? false : free(box(true)) ? true : null;
+      if (side === null) { if (!must) return; side = it.p.x + 18 + w > size.x; }
+      taken.push(box(side));
+      it.tag.classList.add('show'); if (side) it.tag.classList.add('left');
+    });
+  }
+  map.on('zoomend moveend rotate resize viewreset', scheduleLabels);
   function fitCampus() {
     var pts = locs.filter(function (l) { return l.cat !== 'luar'; }).map(function (l) { return [l.lat, l.lng]; });
     if (!pts.length) { map.setView(window.MPK_CENTER, 17); return; }   /* tiada lokasi: jangan ranap */
@@ -327,7 +368,7 @@
     $('#list').innerHTML = items.length ? items.map(function (l) {
       var c = CATS[l.cat];
       return '<li><button type="button" data-id="' + l.id + '"' + (state.selected === l.id ? ' class="is-active"' : '') + '>' +
-        '<span class="dot" style="background:' + c.color + '">' + c.short + '</span>' +
+        (l.photo ? '<img class="thumb" src="' + esc(l.photo) + '" alt="" loading="lazy">' : '<span class="dot" style="background:' + c.color + '">' + c.short + '</span>') +
         '<span><span class="nm">' + esc(l.name) + '</span><br><span class="ct">' + esc(c.label) + '</span></span></button></li>';
     }).join('') : '<li class="muted">No matching places. Try other keywords.</li>';
     locs.forEach(function (l) {
@@ -336,6 +377,7 @@
       if (show && !map.hasLayer(m)) m.addTo(map);
       if (!show && map.hasLayer(m)) map.removeLayer(m);
     });
+    scheduleLabels();
   }
   $('#chips').addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) return;
@@ -358,7 +400,8 @@
     if (pan !== false) follow = false;
     if (pan !== false) map.setView([l.lat, l.lng], Math.max(map.getZoom(), 18));
     var c = CATS[l.cat];
-    var h = '<h2>' + esc(l.name) + '</h2><div class="muted">' + esc(c.label) + '</div>' +
+    var h = (l.photo ? '<button type="button" id="cPhoto" class="card-photo" aria-label="Open photo"><img src="' + esc(l.photo) + '" alt="' + esc(l.name) + '"></button>' : '') +
+      '<h2>' + esc(l.name) + '</h2><div class="muted">' + esc(c.label) + '</div>' +
       '<div class="badges">' +
       (l.oku ? '<span class="badge ok">Accessible</span>' : '') +
       (l.verified ? '<span class="badge ok">Position verified</span>' : '<span class="badge warn">Position not verified</span>') +
@@ -366,10 +409,12 @@
       '<div class="row"><button class="btn primary big" type="button" id="cGo">Show Directions</button>' +
       '<button class="btn" type="button" id="cHere">I\'m Here</button></div>' +
       '<div class="row small"><button class="btn" type="button" id="cStreet">360° view</button><button class="btn" type="button" id="cShare">Copy link</button>' +
-      (adminOn ? '<button class="btn" type="button" id="cQr">QR code</button>' : '') + '</div>';
+      (adminOn ? '<button class="btn" type="button" id="cQr">QR code</button><button class="btn" type="button" id="cEdit">Edit this place</button>' : '') + '</div>';
     var card = $('#card'); card.innerHTML = h; card.hidden = false;
+    if ($('#cPhoto')) $('#cPhoto').addEventListener('click', function () { $('#photoBig').src = l.photo; $('#photoBig').alt = l.name; $('#photoBox').hidden = false; });
     $('#cGo').addEventListener('click', function () { openRoute(); });
     if ($('#cQr')) $('#cQr').addEventListener('click', function () { $('#qrLoc').value = id; openAdmin('kodqr'); });
+    if ($('#cEdit')) $('#cEdit').addEventListener('click', function () { openAdmin('lokasi'); openEdit(id); });
     $('#cStreet').addEventListener('click', function () { openStreet(l); });
     $('#cHere').addEventListener('click', function () { setHere(id); toast('You are at: ' + l.name); renderFromSelect(); });
     $('#cShare').addEventListener('click', function () { copyText(buildUrl(id, 'loc'), '\u2713 Link copied'); });
@@ -381,6 +426,8 @@
       try { history.replaceState(null, '', '#' + hashFor(id)); } catch (e) { /* abaikan */ }
     }
   }
+  $('#photoBox').addEventListener('click', function () { $('#photoBox').hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('#photoBox').hidden = true; });
   function hashFor(id) { return 'loc=' + id + (state.here ? '&at=' + state.here : ''); }
 
   /* ---------- panduan arah ---------- */
@@ -499,7 +546,9 @@
     if (name === 'imbas') startScan();
   }
   $('.tabs').addEventListener('click', function (e) {
-    var t = e.target.closest('.tab'); if (t) showTab(t.getAttribute('data-tab'));
+    var t = e.target.closest('.tab'); if (!t) return;
+    if (t.getAttribute('data-tab') !== 'admin') closeAdmin();
+    showTab(t.getAttribute('data-tab'));
   });
 
   /* ---------- penjana QR ---------- */
@@ -681,46 +730,6 @@
   });
 
   /* ---------- alat penyelaras ---------- */
-  $('#editMode').addEventListener('change', function (e) {
-    state.edit = e.target.checked;
-    locs.forEach(function (l) { var d = markers[l.id].dragging; if (state.edit) d.enable(); else d.disable(); });
-    toast(state.edit ? 'Drag pins to their real positions' : 'Positioning mode is off');
-  });
-  $('#btnExportCoords').addEventListener('click', function () {
-    $('#coordsOut').value = JSON.stringify(locs.map(function (l) { return { id: l.id, lat: l.lat, lng: l.lng, verified: l.verified }; }), null, 2);
-  });
-  $('#btnCopyCoords').addEventListener('click', function () {
-    if (!$('#coordsOut').value) $('#btnExportCoords').click();
-    copyText($('#coordsOut').value, 'Copied');
-  });
-  $('#btnResetCoords').addEventListener('click', function () {
-    store.set('mpk_coords', {}); store.set('mpk_shift', null); store.set('mpk_locs', null); location.reload();
-  });
-
-  /* Alihkan seluruh kampus ke lokasi sebenar (langkah pertama penentukuran). */
-  function moveCampusTo(lat, lng) {
-    if (!(lat > 3 && lat < 8 && lng > 114 && lng < 120)) {
-      toast('Coordinates are outside Sabah. Please check (example: 6.0123, 116.1234).'); return;
-    }
-    var c = baseCentroid();
-    store.set('mpk_shift', [lat - c[0], lng - c[1]]);
-    store.set('mpk_coords', {});
-    location.reload();
-  }
-  $('#btnShiftTo').addEventListener('click', function () {
-    var m = $('#shiftTo').value.match(/(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)/);
-    if (!m) { toast('Paste coordinates like: 6.0123, 116.1234'); return; }
-    moveCampusTo(parseFloat(m[1]), parseFloat(m[2]));
-  });
-  $('#btnShiftCenter').addEventListener('click', function () {
-    var c = map.getCenter(); moveCampusTo(c.lat, c.lng);
-  });
-  $('#calibNote').hidden = !!shift || Object.keys(overrides).length > 0;
-  $('#btnCalibOpen').addEventListener('click', function () {
-    var d = $('#toolsBox'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-
-
   $('#btnUjian').addEventListener('click', function () { showTab('ujian'); });
   $('#ujBack').addEventListener('click', function () { showTab('tentang'); });
 
@@ -746,7 +755,31 @@
   var adm = locs.map(function (l) { var c = {}; for (var k in l) c[k] = l[k]; return c; });
   var admCurId = null, admNewId = null, draft = null;
   function byAdm(id) { return adm.filter(function (x) { return x.id === id; })[0]; }
-  function persist() { store.set('mpk_locs', adm.filter(function (l) { return l.id !== admNewId; })); store.set('mpk_dirty', true); paintDirty(); }
+  function persist() {
+    if (!store.set('mpk_locs', adm.filter(function (l) { return l.id !== admNewId; }))) { toast('Storage is full. Download Backup, then use fewer or smaller photos.'); return false; }
+    store.set('mpk_dirty', true); paintDirty(); return true;
+  }
+  /* gambar: dikecilkan dahulu supaya muat dalam storan dan cepat dimuatkan */
+  var admPhoto = '';
+  function paintPhoto() {
+    $('#admPhotoPrev').hidden = !admPhoto; $('#admPhotoDel').hidden = !admPhoto;
+    if (admPhoto) $('#admPhotoPrev').src = admPhoto; else $('#admPhotoPrev').removeAttribute('src');
+  }
+  $('#admPhotoPick').addEventListener('click', function () { $('#admPhotoFile').click(); });
+  $('#admPhotoDel').addEventListener('click', function () { admPhoto = ''; paintPhoto(); });
+  $('#admPhotoFile').addEventListener('change', function () {
+    var f = this.files[0], forId = admCurId; this.value = ''; if (!f) return;
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 640 / Math.max(img.width, img.height));
+      var c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      if (admCurId === forId) { admPhoto = c.toDataURL('image/jpeg', 0.65); paintPhoto(); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); toast('Photo could not be read.'); };
+    img.src = url;
+  });
   function paintDirty() {
     var d = !!store.get('mpk_dirty', false);
     $('#navAdmin').classList.toggle('has-dot', d); $('#pubDot').hidden = !d;
@@ -800,15 +833,42 @@
     if (markers[admCurId]) markers[admCurId].setLatLng([lat, lng]); else if (draft) draft.setLatLng([lat, lng]);
   }
   $('#admLat').addEventListener('input', admPreview); $('#admLng').addEventListener('input', admPreview);
+  /* hanya penanda yang sedang disunting boleh dialihkan, dan hanya selepas butang ditekan */
+  var moving = false;
+  function setMoving(on) {
+    moving = !!on && !!markers[admCurId];
+    Object.keys(markers).forEach(function (k) {
+      var d = markers[k].dragging; if (!d) return;
+      if (moving && k === admCurId) d.enable(); else d.disable();
+    });
+    var b = $('#admMove'); b.textContent = moving ? 'Done moving' : 'Move this pin';
+    b.setAttribute('aria-pressed', String(moving)); b.classList.toggle('primary', moving);
+  }
+  $('#admMove').addEventListener('click', function () {
+    setMoving(!moving);
+    if (moving) { map.setView(markers[admCurId].getLatLng(), map.getZoom()); toast('Drag the pin to its new spot, then press Save.'); }
+  });
+  function revertPin() {   /* perubahan kedudukan yang tidak disimpan dibatalkan */
+    var l = byId[admCurId]; if (l && markers[admCurId]) markers[admCurId].setLatLng([l.lat, l.lng]);
+  }
   function openEdit(id) {
     var l = byAdm(id); if (!l) return;
+    if (admCurId && admCurId !== id) {
+      revertPin(); setMoving(false);
+      if (admNewId && admNewId !== id) { adm = adm.filter(function (x) { return x.id !== admNewId; }); admNewId = null; if (draft) { map.removeLayer(draft); draft = null; } }
+    }
     admCurId = id; $('#admListView').hidden = true; $('#admEditView').hidden = false; $('#admDelAsk').hidden = true;
     catOpts(l.cat); $('#admCatNew').hidden = true;
+    admPhoto = l.photo || ''; paintPhoto();
     $('#admName').value = l.name; $('#admDesc').value = l.desc; $('#admOku').checked = !!l.oku;
     $('#admId').value = l.id; $('#admLat').value = l.lat; $('#admLng').value = l.lng;
+    $('#admMove').hidden = !markers[id];
     adminFocus(id);
+    setMoving(false);
+    $('#adminWin .awin-body').scrollTop = 0;
   }
   function closeEdit() {
+    revertPin(); setMoving(false);
     if (admNewId) { adm = adm.filter(function (l) { return l.id !== admNewId; }); admNewId = null; }
     if (draft) { map.removeLayer(draft); draft = null; }
     admCurId = null; state.selected = null; refreshIcons();
@@ -823,21 +883,50 @@
   $('#admCenter').addEventListener('click', function () {
     var c = map.getCenter(); $('#admLat').value = c.lat.toFixed(6); $('#admLng').value = c.lng.toFixed(6); admPreview();
   });
+  function refreshPlaces() {
+    var qr = $('#qrLoc').value;
+    var opts = locs.map(function (l) { return '<option value="' + l.id + '">' + esc(l.name) + '</option>'; }).join('');
+    $('#qrLoc').innerHTML = opts; $('#tFound').innerHTML = opts;
+    if (byId[qr]) $('#qrLoc').value = qr;
+    renderChips(); refreshIcons(); renderList(); renderFromSelect(); renderQr();
+  }
+  function applyPlace(o) {
+    var l = byId[o.id], k;
+    if (!l) { l = {}; for (k in o) l[k] = o[k]; locs.push(l); byId[l.id] = l; createMarker(l); }
+    else {
+      delete l.photo; for (k in o) l[k] = o[k];
+      markers[l.id].options.title = l.name; markers[l.id].setLatLng([l.lat, l.lng]);
+    }
+    refreshPlaces();
+  }
+  function removePlace(id) {
+    var l = byId[id]; if (!l) return;
+    map.removeLayer(markers[id]); delete markers[id]; delete byId[id]; locs.splice(locs.indexOf(l), 1);
+    if (state.here === id) { state.here = null; $('#hereBadge').hidden = true; }
+    refreshPlaces();
+  }
+  function hideCard() { $('#card').hidden = true; $('#routeBox').hidden = true; clearRoute(); }
   $('#admSave').addEventListener('click', function () {
     var l = byAdm(admCurId); if (!l) return;
     var name = $('#admName').value.trim(), lat = parseFloat($('#admLat').value), lng = parseFloat($('#admLng').value);
     if (!name) { toast('Enter a place name.'); return; }
     if (!(lat > 3 && lat < 8 && lng > 114 && lng < 120)) { toast('Position is outside Sabah.'); return; }
+    var before = {}; for (var k in l) before[k] = l[k];
+    if (admPhoto) l.photo = admPhoto; else delete l.photo;
     l.name = name; l.cat = $('#admCat').value === '__new' ? l.cat : $('#admCat').value; l.lat = lat; l.lng = lng;
-    l.desc = $('#admDesc').value.trim(); l.oku = $('#admOku').checked; l.verified = true; admNewId = null;
-    persist(); toast('\u2713 Place saved'); admBack(); setTimeout(function () { location.reload(); }, 500);
+    l.desc = $('#admDesc').value.trim(); l.oku = $('#admOku').checked; l.verified = true;
+    var wasNew = admNewId; admNewId = null;
+    if (!persist()) { admNewId = wasNew; adm[adm.indexOf(l)] = before; return; }
+    applyPlace(l); hideCard(); closeEdit(); toast('\u2713 Place saved');
   });
   $('#admDel').addEventListener('click', function () { $('#admDelAsk').hidden = false; });
   $('#admDelNo').addEventListener('click', function () { $('#admDelAsk').hidden = true; });
   $('#admDelYes').addEventListener('click', function () {
     if (admCurId === admNewId) { closeEdit(); return; }
     adm = adm.filter(function (l) { return l.id !== admCurId; });
-    persist(); admBack(); location.reload();
+    var gone = admCurId;
+    if (!persist()) return;
+    removePlace(gone); hideCard(); closeEdit();
   });
 
   /* Terbitkan */
@@ -859,33 +948,21 @@
     });
   });
 
-  /* Mod admin: penanda boleh diseret terus pada peta dan kedudukan disimpan serta-merta. */
-  function admDrag() {
-    locs.forEach(function (l) {
-      var m = markers[l.id]; m.dragging.enable();
-      m.on('click', function () { if (adminOn) { openAdmin('lokasi'); openEdit(l.id); } });
-      m.on('dragend', function () {
-        var o = byAdm(l.id); if (!o) return;
-        var p = m.getLatLng(); o.lat = +p.lat.toFixed(6); o.lng = +p.lng.toFixed(6); o.verified = true;
-        persist();
-        if (admCurId === l.id) { $('#admLat').value = o.lat; $('#admLng').value = o.lng; }
-      });
-    });
-    toast('Admin mode: drag pins to move them.');
-  }
-
   /* Sesi admin kekal (walaupun halaman dimuat semula) sehingga admin menekan Kunci atau menutup tab. */
   function ss(k, v) { try { if (v === null) sessionStorage.removeItem(k); else if (v === undefined) return sessionStorage.getItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* abaikan */ } return null; }
   function admUnlock() {
     adminOn = true; document.body.classList.add('is-admin');
     $('#admLock').hidden = true; $('#admOn').hidden = false; $('#navAdmin').hidden = false;
-    renderAdmList(); paintDirty(); admDrag(); ss('mpk_admin', '1');
+    renderAdmList(); paintDirty(); ss('mpk_admin', '1');
+    toast('Admin mode is on. Pins are locked.');
   }
   function openAdmin(sub) {
     if (!adminOn) return;
     closeScan();
-    $('#adminWin').hidden = false; aDefault();
+    $('#adminWin').hidden = false; document.body.classList.add('adm-open'); aDefault();
+    map.invalidateSize({ animate: false });
     var b = $('.subtabs[data-for="admin"] .sub[data-sub="' + sub + '"]'); if (b) b.click();
+    aDefault(); map.invalidateSize({ animate: false });   /* ukur semula selepas susun atur muktamad */
     if (sub === 'kodqr') renderQr(); else if (sub === 'lokasi') { if (admCurId) adminFocus(admCurId); else renderAdmList(); }
   }
   $('#admOpen').addEventListener('click', function () {
@@ -896,7 +973,17 @@
   /* tetingkap admin boleh diseret naik atau turun supaya peta sentiasa boleh dilihat */
   var aw = $('#adminWin'), ahd = $('#ahd'), aDrag = false, aMoved = false, aY = 0, aStart = 0;
   function aMin() { return ahd.offsetHeight; }
-  function aSet(h) { aw.style.height = Math.max(aMin(), Math.min(Math.round($('#app').clientHeight * 0.85), h)) + 'px'; }
+  function aSet(h) { aw.style.height = Math.max(aMin(), Math.min(Math.round($('#app').clientHeight * 0.85), h)) + 'px'; fitMap(); }
+  /* peta berhenti di atas alat admin, jadi tengah peta sentiasa kelihatan */
+  function fitMap() {
+    var wrap = $('.map-wrap');
+    if (!adminShown()) { wrap.style.marginBottom = ''; return; }
+    /* letak alat admin di atas menu bawah, supaya tab masih boleh ditekan */
+    var app = $('#app').getBoundingClientRect(), nav = $('.tabs').getBoundingClientRect();
+    aw.style.bottom = (nav.top > app.top + app.height / 2 ? Math.round(app.bottom - nav.top) : 0) + 'px';
+    var covered = $('.app').getBoundingClientRect().bottom - aw.getBoundingClientRect().top;
+    wrap.style.marginBottom = Math.max(0, Math.min(Math.round(covered), Math.round($('.app').clientHeight * 0.7))) + 'px';
+  }
   function aDefault() { aSet(Math.round($('#app').clientHeight * 0.5)); }
   ahd.addEventListener('pointerdown', function (e) {
     if (e.target.closest('button')) return;
@@ -906,9 +993,20 @@
   ahd.addEventListener('pointermove', function (e) {
     if (!aDrag) return; var dy = e.clientY - aY; if (Math.abs(dy) > 4) aMoved = true; aSet(aStart - dy);
   });
-  function aEnd() { if (!aDrag) return; aDrag = false; if (!aMoved) { if (aw.offsetHeight <= aMin() + 4) aDefault(); else aSet(0); } }
+  function aEnd() { if (!aDrag) return; aDrag = false; if (!aMoved) { if (aw.offsetHeight <= aMin() + 4) aDefault(); else aSet(0); } map.invalidateSize(); }
   ahd.addEventListener('pointerup', aEnd); ahd.addEventListener('pointercancel', aEnd);
-  function closeAdmin() { $('#adminWin').hidden = true; }
+  window.addEventListener('resize', function () { if (adminShown()) fitMap(); });
+  function adminShown() { return !$('#adminWin').hidden; }
+  function closeAdmin() {
+    if (!adminShown()) return;
+    revertPin(); setMoving(false);
+    if (admCurId) closeEdit();
+    $('#adminWin').hidden = true; document.body.classList.remove('adm-open'); fitMap();
+    map.invalidateSize(); setSheet(true, false);
+  }
+  $('#toAdmin').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  $('#toAdmin').addEventListener('keydown', function (e) { e.stopPropagation(); });
+  $('#toAdmin').addEventListener('click', function (e) { e.stopPropagation(); openAdmin('lokasi'); });
   $('#admClose').addEventListener('click', closeAdmin);
   $('#admOpenWin').addEventListener('click', function () { openAdmin('lokasi'); });
   function admBack() { ss('mpk_admin_back', '1'); }
@@ -1022,10 +1120,6 @@
   $('#btnInstallLater').addEventListener('click', function () { store.set('mpk_noinstall', true); $('#installCard').hidden = true; });
   window.addEventListener('offline', function () { toast('You are offline. The map and routes need internet.'); });
 
-  if (ss('mpk_admin') === '1') {
-    admUnlock();
-    if (ss('mpk_admin_back') === '1') { ss('mpk_admin_back', null); openAdmin('lokasi'); }
-  }
 
 
   /* ---------- helaian senarai lokasi: seret naik atau turun, permulaan sentiasa tertutup ---------- */
@@ -1069,4 +1163,10 @@
   /* ---------- mula ---------- */
   renderChips(); renderList(); renderFromSelect(); renderQr(); renderTests();
   applyHash();
+
+  /* pulihkan sesi admin selepas semua bahagian di atas sedia */
+  if (ss('mpk_admin') === '1') {
+    admUnlock();
+    if (ss('mpk_admin_back') === '1') { ss('mpk_admin_back', null); openAdmin('lokasi'); }
+  }
 })();

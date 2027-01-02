@@ -110,6 +110,10 @@
     ['Drag the map to the polytechnic and press the button, or paste Google Maps coordinates.', 'Seret peta ke politeknik dan tekan butang, atau tampal koordinat Google Maps.'], ['Move to the map centre now', 'Alih ke tengah peta sekarang'], ['Coordinates', 'Koordinat'], ['e.g. 6.0123, 116.1234', 'cth. 6.0123, 116.1234'], ['Move', 'Alih'],
     ['Step 2: fix each building', 'Langkah 2: betulkan setiap bangunan'], ['Move pins on the map', 'Alih penanda pada peta'], ['Step 3: save', 'Langkah 3: simpan'], ['Save through Admin > Places.', 'Simpan melalui Admin > Tempat.'],
     ['Drag pins to their real positions', 'Seret penanda ke kedudukan sebenar'], ['Positioning mode is off', 'Mod penentuan kedudukan dimatikan'], ['Coordinates are outside Sabah. Please check (example: 6.0123, 116.1234).', 'Koordinat di luar Sabah. Sila semak (contoh: 6.0123, 116.1234).'], ['Paste coordinates like: 6.0123, 116.1234', 'Tampal koordinat seperti: 6.0123, 116.1234'],
+    ['Photo', 'Gambar'], ['Choose photo', 'Pilih gambar'], ['Remove photo', 'Buang gambar'], ['Open photo', 'Buka gambar'], ['Photo could not be read.', 'Gambar tidak dapat dibaca.'],
+    ['Storage is full. Download Backup, then use fewer or smaller photos.', 'Storan penuh. Muat turun sandaran, kemudian guna gambar yang lebih sedikit atau lebih kecil.'],
+    ['Move this pin', 'Alih penanda ini'], ['Done moving', 'Selesai mengalih'], ['Edit this place', 'Sunting tempat ini'], ['Pins are locked until you press Move this pin.', 'Penanda dikunci sehingga anda menekan Alih penanda ini.'],
+    ['Drag the pin to its new spot, then press Save.', 'Seret penanda ke tempat baharu, kemudian tekan Simpan.'], ['Admin mode is on. Pins are locked.', 'Mod admin aktif. Penanda dikunci.'],
     /* poster QR */
     ['YOU ARE HERE', 'ANDA DI SINI'], ['GO TO HERE', 'PERGI KE SINI'], ['Scan with your phone camera · MyPolyKKMap', 'Imbas dengan kamera telefon · MyPolyKKMap']
   ];
@@ -157,7 +161,7 @@
   /* nama tempat yang ditaip pengguna dibiarkan */
   function isUserText(el) {
     if (!el || !el.closest) return false;
-    if (el.closest('script,style,textarea,code,.nm,#card h2,#tFound,#qrLoc')) return true;
+    if (el.closest('script,style,textarea,code,.nm,.pin-label,#card h2,#tFound,#qrLoc')) return true;
     return el.tagName === 'OPTION' && el.parentNode.id === 'from' && el.value !== 'gps';
   }
   var ATTRS = ['placeholder', 'title', 'aria-label'];
